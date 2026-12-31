@@ -43,14 +43,24 @@ try {
   })
   const { targetId } = targetInfos.find((t) => t.url === url)
   const click = () => actions.send('Extensions.triggerAction', { id, targetId })
+  // Reloading an unpacked extension can leave its old frame in the page.
+  await tab.evaluate((id) => {
+    const stale = document.createElement('iframe')
+    stale.src = 'chrome-extension://' + id + '/arrow.html'
+    stale.setAttribute('aria-hidden', 'true')
+    document.body.append(stale)
+  }, id)
   const opened = []
   browser.on('page', (p) => opened.push(p))
-  const arrow = tab.frameLocator('iframe').locator('#hint')
+  const arrow = tab
+    .frameLocator('iframe[data-chess-helper-hint]')
+    .locator('#hint')
   for (const path of ['/play/computer', '/ru/play/computer', '/analysis']) {
     const address = new URL(path, url).href
     if (tab.url() !== address) await tab.goto(address)
     await click()
     await arrow.waitFor({ state: 'visible', timeout: 13000 })
+    assert.equal(await tab.locator('iframe').count(), 1)
     assert.equal(
       await tab.locator('iframe').getAttribute('src'),
       'chrome-extension://' + id + '/arrow.html',

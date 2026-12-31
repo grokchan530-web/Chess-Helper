@@ -34,6 +34,8 @@ export async function toggleBoardHint(tab, level, preferences) {
 // Injected in the page world. Expose only the position, never a game control.
 export function watchPosition(pattern) {
   const allowed = new RegExp(pattern)
+  // End any older reader before subscribing to this position.
+  window.dispatchEvent(new Event('chess-helper:stop'))
   let previous
   function read() {
     if (!allowed.test(location.href)) return stop()
@@ -76,13 +78,21 @@ export function watchPosition(pattern) {
 // Stockfish under the extension CSP and never intercepts board interactions.
 export function toggleOverlay({ src, level, pattern, preferences = {} }) {
   const allowed = new RegExp(pattern)
-  if (globalThis.chessHelperStop) {
-    globalThis.chessHelperStop()
-    return 'disabled'
-  }
   if (!allowed.test(location.href)) return
+  // Isolated worlds do not share globals across extension copies or reloads.
+  // Stop other controllers first, then clear any orphaned frames in the DOM.
+  const wasActive = !!globalThis.chessHelperStop
+  window.dispatchEvent(new Event('chess-helper:clear-overlay'))
+  for (const old of document.querySelectorAll(
+    'iframe[data-chess-helper-hint], iframe[aria-hidden="true"][src$="/arrow.html"]',
+  )) {
+    if (old.hasAttribute('data-chess-helper-hint') || old.src === src)
+      old.remove()
+  }
+  if (wasActive) return 'disabled'
   const origin = new URL(src).origin
   const frame = document.createElement('iframe')
+  frame.dataset.chessHelperHint = ''
   frame.src = src
   frame.tabIndex = -1
   frame.setAttribute('aria-hidden', 'true')
@@ -119,7 +129,11 @@ export function toggleOverlay({ src, level, pattern, preferences = {} }) {
   }
   changes?.addListener(applySettings)
   const started = Date.now()
+  function clearOverlay() {
+    stop()
+  }
   function stop(message) {
+    window.removeEventListener('chess-helper:clear-overlay', clearOverlay)
     clearInterval(timer)
     changes?.removeListener(applySettings)
     window.removeEventListener('message', onMessage)
@@ -241,6 +255,7 @@ export function toggleOverlay({ src, level, pattern, preferences = {} }) {
       stop('Chess Helper could not read this board.')
   }
   globalThis.chessHelperStop = stop
+  window.addEventListener('chess-helper:clear-overlay', clearOverlay)
   window.addEventListener('message', onMessage)
   window.addEventListener('chess-helper:position', onPosition)
   window.addEventListener('scroll', align, true)

@@ -18,7 +18,8 @@ try {
     await click('#levels button:nth-child(' + (i + 1) + ')')
     await page.waitForSelector('#play', { timeout: level.ms + 6000 })
     assert.equal(await page.locator('.line').count(), 3)
-    assert.equal(await page.locator('#overlay g').count(), 2)
+    assert.equal(await page.locator('#overlay g').count(), 1)
+    assert.ok(await text('.reply .san'))
     console.log(
       level.name,
       await text('#depth'),
@@ -28,6 +29,11 @@ try {
   }
   await click('#levels button:first-child')
   await click('.line[data-index="1"]')
+  assert.equal(await page.locator('#overlay g').count(), 1)
+  await click('#arrows')
+  assert.equal(await page.locator('#overlay g').count(), 0)
+  await click('#arrows')
+  assert.equal(await page.locator('#overlay g').count(), 1)
   const move = await text('.suggested .san')
   await click('#play')
   assert.match(await text('#turn'), /Black/)

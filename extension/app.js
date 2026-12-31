@@ -81,14 +81,13 @@ function reviewArrow(move) {
 }
 
 function drawArrows() {
-  const [move, reply] = lines[active]?.moves || []
+  const move = lines[active]?.moves[0]
   $('overlay').innerHTML =
     !move || selected || $('arrows').ariaPressed === 'false'
       ? ''
       : reviewing
         ? reviewArrow(move)
-        : arrow(move, '#6743ea', 17) +
-          (reply ? arrow(reply, '#ed8622', 13) : '')
+        : arrow(move, '#6743ea', 17)
 }
 
 function drawBoard() {

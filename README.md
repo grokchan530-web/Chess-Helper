@@ -10,7 +10,7 @@ Open [Play Bots](https://www.chess.com/play/computer) or [Analysis](https://www.
 
 ## If clicking still opens a practice tab
 
-Open `brave://extensions/` and disable any old or duplicate Chess Helper entries. Enable Developer mode. After updating, reload the copy at `%LOCALAPPDATA%\Chess Helper\extension` and check its version. If Brave points to a different folder, click **Load unpacked** and select the installed folder. Pin the entry whose tooltip says **Chess Helper 1.3.0 — Toggle board arrow**. Refresh the Chess.com page once.
+Open `brave://extensions/` and disable any old or duplicate Chess Helper entries. Enable Developer mode. After updating, reload the copy at `%LOCALAPPDATA%\Chess Helper\extension` and check its version. If Brave points to a different folder, click **Load unpacked** and select the installed folder. Pin the entry whose tooltip says **Chess Helper 1.3.1 — Toggle board arrow**. Refresh the Chess.com page once.
 
 ## Brave on Windows with PowerShell
 
@@ -26,7 +26,7 @@ The script uses no network downloads or browser policy changes. You can use `-No
 
 Run the EXE once. It installs or updates the files for your Windows account and closes automatically. It detects standard installations of Brave, Chrome and Edge, preferring the Windows default browser and falling back to Brave first. It requests the browser’s Extensions page and selects the installed folder in Explorer on first install.
 
-- **Updating** — Click **Reload** on the existing Chess Helper card. Confirm version 1.3.0 and refresh Chess.com.
+- **Updating** — Click **Reload** on the existing Chess Helper card. Confirm version 1.3.1 and refresh Chess.com.
 - **First install** — Enable **Developer mode**, click **Load unpacked** and select `%LOCALAPPDATA%\Chess Helper\extension`. Pin Chess Helper. Unpacked extension approval stays under your control.
 - **If the browser doesn’t open the manager** — Enter `brave://extensions/`, `chrome://extensions/` or `edge://extensions/` in its address bar.
 
@@ -54,7 +54,7 @@ Right-click Chess Helper and choose **Options → Practice & PGN review → Revi
 ## Optional practice board
 
 - To compare lines, open **Options → Practice & PGN review** and paste a standard chess position using **Import FEN**.
-- A purple arrow shows the suggestion. Orange shows a possible reply after that move. This is Stockfish's forecast, not a prediction of a particular player's behavior. Select another candidate line to compare. Scores are in pawns from White's perspective. M indicates forced mate.
+- A purple arrow shows the suggestion. The Likely reply card shows the opponent’s possible response. This is Stockfish's forecast, not a prediction of a particular player's behavior. Select another candidate line to compare. Scores are in pawns from White's perspective. M indicates forced mate.
 - Click **Play** to try the selected move locally, or click a piece and its destination. The engine analyzes the resulting position for the side to move. Use the left and right arrow keys or click the history to revisit moves. Playing from an earlier position replaces later moves.
 - The toolbar above the board toggles arrows, flips the board, and copies FEN. A FEN snapshot does not contain prior moves or repetition history. Copy it before closing Options to keep the position.
 
