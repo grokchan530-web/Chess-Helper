@@ -1,5 +1,5 @@
 const supported =
-  /^https:\/\/(?:www\.)?chess\.com\/(?:[a-z]{2}(?:-[a-zA-Z]{2})?\/)?(?:play\/(?:computer|bots)|game\/computer|analysis)(?:[/?#]|$)/
+  /^https:\/\/(?:www\.)?chess\.com\/(?:[a-z]{2}(?:-[a-zA-Z]{2})?\/)?(?:play\/(?:computer|bots)|game|analysis)(?:[/?#]|$)/
 
 export async function toggleBoardHint(tab, level, preferences) {
   if (!supported.test(tab?.url)) return false
@@ -255,7 +255,7 @@ export function toggleOverlay({ src, level, pattern, preferences = {} }) {
       missingSince ??= Date.now()
       frame.style.display = 'none'
       if (Date.now() - missingSince > 12000)
-        stop('Start a bot game, then click Chess Helper.')
+        stop('Open a chessboard, then click Chess Helper.')
       return
     }
     if (board !== current) rights = ''
@@ -268,8 +268,8 @@ export function toggleOverlay({ src, level, pattern, preferences = {} }) {
     const position = fen || visiblePosition(board, flipped)
     if (position) missingSince = undefined
     else missingSince ??= Date.now()
-    const bot = !location.pathname.split('/').includes('analysis')
-    const waiting = bot && position.split(' ')[1] !== (flipped ? 'b' : 'w')
+    const analysis = location.pathname.split('/').includes('analysis')
+    const waiting = !analysis && position.split(' ')[1] !== (flipped ? 'b' : 'w')
     frame.style.display = !position || waiting ? 'none' : 'block'
     const key = position + flipped + waiting
     if (key !== previous) {

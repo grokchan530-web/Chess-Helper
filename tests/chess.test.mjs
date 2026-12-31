@@ -38,7 +38,7 @@ test('engine lines show SAN and stop at an invalid move', () => {
     ['e4', 'c5'],
   )
 })
-test('toolbar only injects on bot and analysis pages, in the clicked tab', async () => {
+test('toolbar only injects on game, bot and analysis pages, in the clicked tab', async () => {
   const calls = []
   globalThis.chrome = {
     runtime: { getURL: (file) => 'chrome-extension://test/' + file },
@@ -50,7 +50,8 @@ test('toolbar only injects on bot and analysis pages, in the clicked tab', async
     },
   }
   for (const url of [
-    'https://www.chess.com/game/live/123',
+    'https://www.chess.com/games',
+    'https://chess.com.example.org/game/',
     'https://www.chess.com/variants',
     'https://chess.com/analysisother',
     'https://chess.com.example.org/analysis',
@@ -62,6 +63,10 @@ test('toolbar only injects on bot and analysis pages, in the clicked tab', async
   for (const url of [
     'https://www.chess.com/analysis/game/live/123',
     'https://chess.com/game/computer/123',
+    'https://www.chess.com/game/',
+    'https://www.chess.com/game?test=1',
+    'https://www.chess.com/game/live/123',
+    'https://chess.com/ru/game/daily/123#moves',
     'https://www.chess.com/ru/play/computer?bot=zach',
   ]) {
     assert.equal(await toggleBoardHint({ url, id: 7 }, 1, {}), true)

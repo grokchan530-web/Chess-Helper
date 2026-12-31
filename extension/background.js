@@ -18,7 +18,7 @@ chrome.action.onClicked.addListener(async (tab) => {
       highlights,
       mask,
     })
-    if (!result) message = 'Use Chess.com Play Bots or Analysis'
+    if (!result) message = 'Open a Chess.com game, Play Bots or Analysis board'
   } catch {
     message = 'Check Chess.com site access and refresh the board'
   }

@@ -1,16 +1,16 @@
 # Chess Helper
 
-Open [Play Bots](https://www.chess.com/play/computer) or [Analysis](https://www.chess.com/analysis) and click the Chess Helper toolbar icon. **One red arrow** shows a suggested move directly on your board. Click the icon again to turn hints off.
+Open a [game board](https://www.chess.com/game/), [Play Bots](https://www.chess.com/play/computer) or [Analysis](https://www.chess.com/analysis) and click the Chess Helper toolbar icon. **One red arrow** shows a suggested move directly on your board. Click the icon again to turn hints off.
 
 ![A red knight move hint on a simulated bot board](hint.png)
 
-- Play your moves normally. Hints update as the position changes. In bot games the side at the bottom gets hints on its turn.
+- Play your moves normally. Hints update as the position changes. On game and bot boards the side at the bottom gets hints on its turn.
 - On Chess.com, right-click the extension icon and choose **Options**, or press **Alt+Shift+O**. A small settings panel appears over the current page. Changes save automatically and apply to active hints. Use **Done**, **×** or **Esc** to close it. If the shortcut is taken, assign one in `brave://extensions/shortcuts`.
 - On unsupported pages the toolbar displays **!**. It does not open a tab or popup. The practice board only appears if you choose **Practice & PGN review** in the settings panel.
 
 ## If clicking still opens a practice tab
 
-Open `brave://extensions/` and disable any old or duplicate Chess Helper entries. Enable Developer mode. After updating, reload the copy at `%LOCALAPPDATA%\Chess Helper\extension` and check its version. If Brave points to a different folder, click **Load unpacked** and select the installed folder. Pin the entry whose tooltip says **Chess Helper 1.3.2 — Toggle board arrow**. Refresh the Chess.com page once.
+Open `brave://extensions/` and disable any old or duplicate Chess Helper entries. Enable Developer mode. After updating, reload the copy at `%LOCALAPPDATA%\Chess Helper\extension` and check its version. If Brave points to a different folder, click **Load unpacked** and select the installed folder. Pin the entry whose tooltip says **Chess Helper 1.4.0 — Toggle board arrow**. Refresh the Chess.com page once.
 
 ## Brave on Windows with PowerShell
 
@@ -26,7 +26,7 @@ The script uses no network downloads or browser policy changes. You can use `-No
 
 Run the EXE once. It installs or updates the files for your Windows account and closes automatically. It detects standard installations of Brave, Chrome and Edge, preferring the Windows default browser and falling back to Brave first. It requests the browser’s Extensions page and selects the installed folder in Explorer on first install.
 
-- **Updating** — Click **Reload** on the existing Chess Helper card. Confirm version 1.3.2 and refresh Chess.com.
+- **Updating** — Click **Reload** on the existing Chess Helper card. Confirm version 1.4.0 and refresh Chess.com.
 - **First install** — Enable **Developer mode**, click **Load unpacked** and select `%LOCALAPPDATA%\Chess Helper\extension`. Pin Chess Helper. Unpacked extension approval stays under your control.
 - **If the browser doesn’t open the manager** — Enter `brave://extensions/`, `chrome://extensions/` or `edge://extensions/` in its address bar.
 
@@ -72,7 +72,7 @@ The names are playful difficulty labels. They don't imply a rating, endorsement 
 
 ## Privacy and fair play
 
-Use for training and post-game analysis. Follow [Chess.com's fair play policy](https://www.chess.com/legal/fair-play). The toolbar uses activeTab and scripting on request. The arrow reads positions only on Chess.com bot and analysis routes. It stops when you click again, reload or leave those routes. When no FEN is available, the fallback reads visible pieces and highlights. In that case castling and en passant rights may be unavailable and the turn is inferred. It does not monitor live games, play moves on Chess.com or send positions to a server. The context menu permission adds the Options action. Only engine and display preferences are saved. PGN review stays local.
+**Use for training and post-game analysis only. Chess.com prohibits engine assistance during games against other people.** Follow [Chess.com's fair play policy](https://www.chess.com/legal/fair-play). The toolbar uses activeTab and scripting on request. The arrow reads positions only on Chess.com game, bot and analysis routes. The game route includes ongoing games. The extension does not determine whether a game is finished. It stops when you click again, reload or leave those routes. When no FEN is available, the fallback reads visible pieces and highlights. In that case castling and en passant rights may be unavailable and the turn is inferred. It does not play moves on Chess.com or send positions to a server. The context menu permission adds the Options action. Only engine and display preferences are saved. PGN review stays local.
 
 ## Development
 

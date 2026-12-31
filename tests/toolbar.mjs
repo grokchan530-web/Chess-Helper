@@ -55,7 +55,13 @@ try {
   const arrow = tab
     .frameLocator('iframe[data-chess-helper-hint]')
     .locator('#hint')
-  for (const path of ['/play/computer', '/ru/play/computer', '/analysis']) {
+  for (const path of [
+    '/play/computer',
+    '/ru/play/computer',
+    '/game/',
+    '/game/live/123',
+    '/analysis',
+  ]) {
     const address = new URL(path, url).href
     if (tab.url() !== address) await tab.goto(address)
     await click()
@@ -142,7 +148,7 @@ try {
   console.log(
     'On-page settings, live arrow changes, persistence, optional practice and close passed',
   )
-  for (const path of ['/variants', '/game/live/123']) {
+  for (const path of ['/variants', '/games']) {
     const address = new URL(path, url).href
     await tab.goto(address)
     await click()
@@ -165,7 +171,7 @@ try {
     assert.equal(opened.length, 0)
   }
   console.log(
-    'Brave toolbar turned arrows on and off on 3 supported pages and showed a badge on 2 unsupported pages. No popup, new tab or navigation.',
+    'Brave toolbar turned arrows on and off on 5 supported pages and showed a badge on 2 unsupported pages. No popup, new tab or navigation.',
   )
 } finally {
   await browser.close()

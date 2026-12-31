@@ -146,6 +146,7 @@ try {
       (fen) => (document.querySelector('wc-chess-board').fen = fen),
       fen,
     )
+  await tab.evaluate(() => history.pushState(null, '', '/game/live/123'))
   game.move('Nf3')
   await setFen(game.fen())
   await arrow.waitFor({ state: 'hidden', timeout: 2000 })
@@ -168,7 +169,7 @@ try {
   )
   await toggle()
   assert.equal(await tab.locator('iframe').count(), 0)
-  assert.equal(tab.url(), host)
+  assert.equal(tab.url(), 'https://www.chess.com/game/live/123')
   assert.equal(await tab.locator('.user-username-component').isVisible(), true)
   await tab.evaluate(() => {
     delete document.querySelector('wc-chess-board').game
@@ -234,7 +235,7 @@ try {
   console.log(
     'Castling rights, en passant and both Magnus mating arrows passed',
   )
-  await tab.evaluate(() => history.pushState(null, '', '/game/live/123'))
+  await tab.evaluate(() => history.pushState(null, '', '/variants'))
   await tab.waitForFunction(() => window.frames.length === 0, null, {
     timeout: 3000,
   })
