@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Chess Helper</title>
+    <link rel="icon" href="icon.png" />
+    <link rel="stylesheet" href="style.css" />
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <header>
+      <nav>
+        <h1><img src="logo.svg" alt="" />Chess Helper</h1>
+        <button id="import"><i data-icon="import"></i>Import FEN</button>
+        <button id="new" class="primary">
+          <i data-icon="plus"></i>New board
+        </button>
+      </nav>
+    </header>
+    <main>
+      <section class="game" aria-label="Practice board">
+        <div class="top">
+          <strong id="turn"></strong>
+          <button
+            id="arrows"
+            aria-label="Show move arrows"
+            title="Show move arrows"
+            aria-pressed="true"
+          >
+            <i data-icon="arrow"></i>
+          </button>
+          <button id="flip" aria-label="Flip board" title="Flip board">
+            <i data-icon="flip"></i>
+          </button>
+          <button id="copy" aria-label="Copy FEN" title="Copy FEN">
+            <i data-icon="copy"></i>
+          </button>
+        </div>
+        <div class="position">
+          <div id="board" aria-label="Chessboard"></div>
+          <svg id="overlay" viewBox="0 0 800 800" aria-hidden="true"></svg>
+        </div>
+        <div class="controls">
+          <button id="first" title="First position" aria-label="First position">
+            <i data-icon="first"></i>
+          </button>
+          <button
+            id="back"
+            title="Previous move (←)"
+            aria-label="Previous move"
+          >
+            <i data-icon="back"></i>
+          </button>
+          <span id="counter"></span>
+          <button id="next" title="Next move (→)" aria-label="Next move">
+            <i data-icon="next"></i>
+          </button>
+          <button
+            id="last"
+            title="Latest position"
+            aria-label="Latest position"
+          >
+            <i data-icon="last"></i>
+          </button>
+        </div>
+      </section>
+      <aside>
+        <section class="panel level">
+          <h2><i data-icon="levels"></i>Engine level<span id="time"></span></h2>
+          <div id="levels"></div>
+        </section>
+        <section class="panel coach">
+          <h2>
+            <i data-icon="spark"></i>Move analysis<span id="depth"></span>
+          </h2>
+          <div id="analysis" aria-live="polite"></div>
+        </section>
+        <section class="panel history">
+          <h2><i data-icon="moves"></i>Move history</h2>
+          <div id="moves"></div>
+        </section>
+      </aside>
+    </main>
+    <dialog id="load">
+      <form id="form">
+        <h2>
+          Import position<button type="button" class="close" aria-label="Close">
+            <i data-icon="close"></i>
+          </button>
+        </h2>
+        <p id="hint">
+          Click Chess Helper on a Chess.com Analysis board to import it, or
+          paste a FEN below.
+        </p>
+        <label for="fen">Position (FEN)</label>
+        <textarea
+          id="fen"
+          rows="3"
+          required
+          maxlength="120"
+          spellcheck="false"
+          placeholder="Paste FEN here"
+        ></textarea>
+        <p role="alert" id="error"></p>
+        <button class="primary">Load position</button>
+      </form>
+    </dialog>
+    <dialog id="promote">
+      <h2>
+        Promote pawn<button class="close" aria-label="Cancel">
+          <i data-icon="close"></i>
+        </button>
+      </h2>
+      <div></div>
+    </dialog>
+    <div id="toast" role="status"></div>
+  </body>
+</html>

@@ -1,0 +1,24 @@
+Chess Helper is an independent study tool. It is not affiliated with Chess.com or Magnus Carlsen.
+Source and build instructions: https://github.com/grokchan530-web/Chess-Helper
+
+Bundled third-party files in vendor/
+
+Stockfish.js v19.0.2 lite single-threaded, unmodified except file names
+Copyright 2026 Chess.com, LLC, based on Stockfish by T. Romstad, M. Costalba,
+J. Kiiski, G. Linscott and other contributors. GPLv3, see stockfish-license.txt.
+Matching source, network references and build instructions:
+https://github.com/nmrugg/stockfish.js/tree/v19.0.2
+https://github.com/nmrugg/stockfish.js/releases/tag/v19.0.2
+
+chess.js 1.4.0, BSD-2-Clause, see chess-license.txt
+https://github.com/jhlywa/chess.js
+
+Wikimedia Standard chess pieces by Cburnett and Rfc1394, adapted by shaack
+for cm-chessboard 8.15.8, used unchanged. CC BY-SA 3.0
+https://commons.wikimedia.org/wiki/Category:SVG_chess_pieces/Standard
+https://github.com/shaack/cm-chessboard
+https://creativecommons.org/licenses/by-sa/3.0/
+
+Inter by the Inter Project Authors via Fontsource, SIL OFL 1.1
+https://github.com/rsms/inter
+See inter-license.txt.

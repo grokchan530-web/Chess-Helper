@@ -1,0 +1,13 @@
+{
+  "manifest_version": 3,
+  "name": "Chess Helper",
+  "description": "Study Chess.com analysis positions locally. Try moves, compare likely replies and explore five Stockfish levels.",
+  "version": "1.0.0",
+  "action": { "default_title": "Open Chess Helper" },
+  "icons": { "128": "icon.png" },
+  "background": { "service_worker": "background.js", "type": "module" },
+  "permissions": ["activeTab", "scripting"],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'none'"
+  }
+}
