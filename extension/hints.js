@@ -1,0 +1,220 @@
+const supported =
+  /^https:\/\/(?:www\.)?chess\.com\/(?:play\/(?:computer|bots)|game\/computer|analysis)(?:[/?#]|$)/
+
+export async function toggleBoardHint(level) {
+  try {
+    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true })
+    if (!supported.test(tab?.url)) return false
+    const target = { tabId: tab.id }
+    const [{ result }] = await chrome.scripting.executeScript({
+      target,
+      func: toggleOverlay,
+      args: [
+        {
+          src: chrome.runtime.getURL('arrow.html'),
+          level,
+          pattern: supported.source,
+        },
+      ],
+    })
+    if (result === 'enabled') {
+      // Only the page world can access the board's JS game object.
+      await chrome.scripting.executeScript({
+        target,
+        world: 'MAIN',
+        func: watchPosition,
+        args: [supported.source],
+      })
+    }
+    return result === 'enabled' || result === 'disabled'
+  } catch {
+    return false
+  }
+}
+
+// Injected in the page world. Expose only the position, never a game control.
+export function watchPosition(pattern) {
+  const allowed = new RegExp(pattern)
+  let previous
+  function read() {
+    if (!allowed.test(location.href)) return stop()
+    const board = document.querySelector(
+      'wc-chess-board, chess-board, #board-play-computer',
+    )
+    let fen
+    try {
+      fen =
+        board?.game?.getFEN?.() ||
+        board?.game?.getFen?.() ||
+        board?.getAttribute('fen') ||
+        board?.getAttribute('data-fen')
+    } catch {
+      /* Board is being replaced. */
+    }
+    if (
+      typeof fen !== 'string' ||
+      fen.length > 120 ||
+      fen.trim().split(/\s+/).length !== 6
+    )
+      fen = ''
+    if (previous !== fen) {
+      previous = fen
+      window.dispatchEvent(
+        new CustomEvent('chess-helper:position', { detail: fen }),
+      )
+    }
+  }
+  function stop() {
+    clearInterval(timer)
+    window.removeEventListener('chess-helper:stop', stop)
+  }
+  const timer = setInterval(read, 180)
+  window.addEventListener('chess-helper:stop', stop)
+  read()
+}
+
+// Injected in the extension's isolated world. The transparent frame runs
+// Stockfish under the extension CSP and never intercepts board interactions.
+export function toggleOverlay({ src, level, pattern }) {
+  const allowed = new RegExp(pattern)
+  if (globalThis.chessHelperStop) {
+    globalThis.chessHelperStop()
+    return 'disabled'
+  }
+  if (!allowed.test(location.href)) return
+  globalThis.chessHelperDismiss?.()
+  const origin = new URL(src).origin
+  const frame = document.createElement('iframe')
+  frame.src = src
+  frame.tabIndex = -1
+  frame.setAttribute('aria-hidden', 'true')
+  frame.style.cssText =
+    'all:initial;position:fixed;pointer-events:none;z-index:2147483646;border:0;background:transparent;display:none'
+  let ready = false,
+    previous,
+    fen = '',
+    current,
+    missingSince
+  const started = Date.now()
+  function stop(message) {
+    clearInterval(timer)
+    window.removeEventListener('message', onMessage)
+    window.removeEventListener('chess-helper:position', onPosition)
+    window.removeEventListener('scroll', align, true)
+    window.removeEventListener('resize', align)
+    window.dispatchEvent(new Event('chess-helper:stop'))
+    frame.remove()
+    delete globalThis.chessHelperStop
+    if (message) {
+      const notice = document.createElement('div')
+      notice.style.cssText =
+        'position:fixed;top:15px;right:15px;padding:12px;background:#1b1c23;color:white;border-radius:10px;font:14px sans-serif;z-index:2147483647;pointer-events:none'
+      notice.textContent = message
+      document.body.append(notice)
+      setTimeout(() => notice.remove(), 4000)
+    }
+  }
+  function align() {
+    if (!current?.isConnected) return
+    const { x, y, width, height } = current.getBoundingClientRect()
+    Object.assign(frame.style, {
+      left: x + 'px',
+      top: y + 'px',
+      width: width + 'px',
+      height: height + 'px',
+    })
+  }
+  function onMessage(event) {
+    if (event.source !== frame.contentWindow || event.origin !== origin) return
+    if (event.data === 'hint-ready') {
+      ready = true
+      update()
+    }
+    if (event.data === 'hint-error')
+      stop('Chess Helper could not start the engine. Click to retry.')
+  }
+  function onPosition(event) {
+    if (typeof event.detail !== 'string' || event.detail.length > 120) return
+    fen = event.detail
+    update()
+  }
+  // Fallback for boards that expose only piece classes and last-move highlights.
+  function visiblePosition(board, flipped) {
+    const root = board.shadowRoot || board
+    const rows = Array.from({ length: 8 }, () => Array(8).fill('1'))
+    for (const piece of root.querySelectorAll('.piece')) {
+      const square = piece
+        .getAttribute('class')
+        .match(/\bsquare-([1-8])([1-8])\b/)
+      const unit = piece.getAttribute('class').match(/\b([wb])([pnbrqk])\b/)
+      if (!square || !unit) continue
+      rows[8 - square[2]][square[1] - 1] =
+        unit[1] === 'w' ? unit[2].toUpperCase() : unit[2]
+    }
+    const placement = rows
+      .map((row) => row.join('').replace(/1+/g, (s) => s.length))
+      .join('/')
+    if (!placement.includes('K') || !placement.includes('k')) return ''
+    const start = placement === 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR'
+    let turn = start ? 'w' : flipped ? 'b' : 'w'
+    const highlights = root.querySelectorAll('.highlight')
+    if (!start && highlights.length === 2) {
+      for (const el of highlights) {
+        const sq = el.getAttribute('class').match(/\bsquare-([1-8])([1-8])\b/)
+        if (!sq) continue
+        const moved = rows[8 - sq[2]][sq[1] - 1]
+        if (moved !== '1') turn = moved === moved.toLowerCase() ? 'w' : 'b'
+      }
+    }
+    return placement + ' ' + turn + ' ' + (start ? 'KQkq' : '-') + ' - 0 1'
+  }
+  function update() {
+    if (!allowed.test(location.href) || !frame.isConnected) return stop()
+    if (!ready) {
+      if (Date.now() - started > 8000)
+        stop(
+          'Chess Helper could not load. Check extension access to Chess.com.',
+        )
+      return
+    }
+    const board = document.querySelector(
+      'wc-chess-board, chess-board, #board-play-computer',
+    )
+    if (!board) {
+      missingSince ??= Date.now()
+      frame.style.display = 'none'
+      if (Date.now() - missingSince > 12000)
+        stop('Start a bot game, then click Chess Helper.')
+      return
+    }
+    current = board
+    align()
+    const flipped =
+      board.classList.contains('flipped') ||
+      board.getAttribute('orientation') === 'black'
+    const position = fen || visiblePosition(board, flipped)
+    if (position) missingSince = undefined
+    else missingSince ??= Date.now()
+    const bot = !location.pathname.startsWith('/analysis')
+    const waiting = bot && position.split(' ')[1] !== (flipped ? 'b' : 'w')
+    frame.style.display = !position || waiting ? 'none' : 'block'
+    const key = position + flipped + waiting
+    if (key !== previous) {
+      previous = key
+      frame.contentWindow.postMessage(
+        { fen: waiting ? '' : position, flipped, level },
+        origin,
+      )
+    }
+    if (!position && Date.now() - missingSince > 12000)
+      stop('Chess Helper could not read this board.')
+  }
+  globalThis.chessHelperStop = stop
+  window.addEventListener('message', onMessage)
+  window.addEventListener('chess-helper:position', onPosition)
+  window.addEventListener('scroll', align, true)
+  window.addEventListener('resize', align)
+  const timer = setInterval(update, 200)
+  document.body.append(frame)
+  return 'enabled'
+}

@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Chess Helper",
-  "description": "Study Chess.com analysis positions locally. Try moves, compare likely replies and explore five Stockfish levels.",
-  "version": "1.0.1",
+  "description": "Toggle a red move hint on Chess.com Play Bots and Analysis boards. Five local Stockfish levels.",
+  "version": "1.1.0",
   "action": {
     "default_title": "Open Chess Helper",
     "default_popup": "index.html?popup"
@@ -10,10 +10,11 @@
   "icons": { "128": "icon.png" },
   "web_accessible_resources": [
     {
-      "resources": ["index.html"],
+      "resources": ["index.html", "arrow.html"],
       "matches": ["https://chess.com/*", "https://www.chess.com/*"]
     }
   ],
+  "options_page": "index.html",
   "permissions": ["activeTab", "scripting"],
   "content_security_policy": {
     "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'none'"

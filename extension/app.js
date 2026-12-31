@@ -2,6 +2,7 @@ import { Chess } from './vendor/chess.js'
 import { levels, analyze, parsePosition } from './analysis.js'
 import { icon, piece } from './icons.js'
 import { getContext, pinPanel } from './import.js'
+import { toggleBoardHint } from './hints.js'
 
 const $ = (id) => document.getElementById(id)
 for (const el of document.querySelectorAll('[data-icon]'))
@@ -334,6 +335,11 @@ async function start() {
   const popup = !panel && location.search === '?popup'
   const params = new URLSearchParams(location.search)
   let fen
+  if (popup && (await toggleBoardHint(levels.indexOf(level)))) {
+    window.close()
+    return
+  }
+  document.body.hidden = false
   if (popup || panel) {
     document.body.classList.add('compact', panel ? 'pinned' : 'popup')
     $('dismiss').hidden = false
