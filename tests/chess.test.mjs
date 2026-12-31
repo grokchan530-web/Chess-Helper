@@ -7,7 +7,7 @@ import {
   describeLine,
   parseInfo,
 } from '../extension/analysis.js'
-import { openStudy, readPosition } from '../extension/import.js'
+import { getContext, readPosition } from '../extension/import.js'
 
 test('levels increase both skill and thinking time', () => {
   assert.equal(levels.length, 5)
@@ -39,40 +39,40 @@ test('engine lines show SAN and stop at an invalid move', () => {
   )
 })
 test('Chess.com analysis click imports a snapshot and no other route is read', async () => {
-  let injected = 0,
-    opened
+  let injected = 0
   const fen = new Chess().fen()
   globalThis.chrome = {
-    runtime: { getURL: (file) => 'chrome-extension://example/' + file },
     scripting: {
       executeScript: async ({ func }) => {
         injected++
         return [{ result: func() }]
       },
     },
-    tabs: { create: ({ url }) => (opened = new URL(url)) },
+    tabs: { query: async () => [{ url: location.href, id: 3 }] },
   }
   globalThis.document = {
     querySelector: () => ({ game: { getFEN: () => fen } }),
   }
   async function click(url) {
     globalThis.location = new URL(url)
-    await openStudy({ url, id: 3 })
+    return getContext()
   }
-  await click('https://www.chess.com/analysis/game/live/123')
-  assert.equal(decodeURIComponent(opened.hash.slice(1)), fen)
+  const analysis = await click('https://www.chess.com/analysis/game/live/123')
+  assert.equal(analysis.fen, fen)
+  assert.deepEqual(await click('https://chess.com/variants'), {
+    target: { tabId: 3 },
+    variants: true,
+  })
   for (const url of [
     'https://www.chess.com/game/live/123',
     'https://chess.com/play',
-    'https://chess.com.example.org/analysis',
     'https://chess.com/analysisother',
   ]) {
-    await click(url)
-    assert.equal(opened.hash, '')
+    assert.equal((await click(url)).fen, undefined)
     assert.equal(readPosition(), undefined)
   }
+  assert.deepEqual(await click('https://chess.com.example.org/analysis'), {})
   assert.equal(injected, 1)
   document.querySelector = () => null
-  await click('https://chess.com/analysis')
-  assert.equal(opened.hash, '#manual')
+  assert.equal((await click('https://chess.com/analysis')).fen, null)
 })

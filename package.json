@@ -1,12 +1,12 @@
 {
   "name": "chess-helper",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "type": "module",
   "scripts": {
     "build": "node build.mjs",
     "test": "node --test tests/*.test.mjs",
-    "smoke": "node tests/smoke.mjs",
+    "smoke": "node tests/smoke.mjs && node tests/popup.mjs",
     "installer": "node installer/build.mjs",
     "check-installer": "node installer/check.mjs"
   },

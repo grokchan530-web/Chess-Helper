@@ -1,6 +1,7 @@
 import { Chess } from './vendor/chess.js'
 import { levels, analyze, parsePosition } from './analysis.js'
 import { icon, piece } from './icons.js'
+import { getContext, pinPanel } from './import.js'
 
 const $ = (id) => document.getElementById(id)
 for (const el of document.querySelectorAll('[data-icon]'))
@@ -15,7 +16,12 @@ const names = {
 }
 const files = 'abcdefgh'
 const levelIcons = ['pawn', 'knight', 'bishop', 'rook', 'crown']
-let level = levels[Number(localStorage.level)] || levels[1]
+let level = levels[1]
+try {
+  level = levels[Number(localStorage.level)] || level
+} catch {
+  // A browser may disable storage in embedded panels.
+}
 let game = new Chess(),
   history = [],
   cursor = 0
@@ -283,17 +289,21 @@ function showLevel() {
     btn.ariaPressed = String(levels[i] === level)
     btn.onclick = () => {
       level = levels[i]
-      localStorage.level = i
+      try {
+        localStorage.level = i
+      } catch {
+        // Keep this selection for the current panel.
+      }
       showLevel()
       update()
     }
   })
 }
-function reset(position) {
+function reset(position, viewFlipped = position.turn() === 'b') {
   game = position
   history = []
   cursor = 0
-  flipped = game.turn() === 'b'
+  flipped = viewFlipped
   update()
 }
 function showImport(message) {
@@ -319,16 +329,64 @@ $('form').onsubmit = (e) => {
   $('load').close()
   reset(position)
 }
-showLevel()
-if (location.hash) {
-  try {
-    game = parsePosition(decodeURIComponent(location.hash.slice(1)))
-    notify('Chess.com position imported')
-  } catch {
-    showImport(
-      'Could not read the board automatically. Paste its FEN to continue.',
-    )
+async function start() {
+  const panel = window !== window.top
+  const popup = !panel && location.search === '?popup'
+  const params = new URLSearchParams(location.search)
+  let fen
+  if (popup || panel) {
+    document.body.classList.add('compact', panel ? 'pinned' : 'popup')
+    $('dismiss').hidden = false
+    $('mode').textContent = 'Standard practice'
   }
-  window.history.replaceState(null, '', location.pathname)
+  if (panel) {
+    if (params.has('level'))
+      level = levels[Number(params.get('level'))] || level
+    $('dismiss').onclick = () => parent.postMessage('chess-helper:close', '*')
+    $('side').hidden = false
+    $('side').onclick = () => parent.postMessage('chess-helper:side', '*')
+  } else if (popup) {
+    $('dismiss').onclick = () => window.close()
+    const context = await getContext().catch(() => ({}))
+    fen = context.fen
+    if (context.variants)
+      $('mode').textContent = 'Standard practice · Variants unsupported'
+    if (context.target) {
+      $('pin').hidden = false
+      $('pin').onclick = async () => {
+        $('pin').disabled = true
+        try {
+          const src = new URL(chrome.runtime.getURL('index.html'))
+          src.searchParams.set('flipped', String(flipped))
+          src.searchParams.set('level', String(levels.indexOf(level)))
+          src.hash = encodeURIComponent(game.fen())
+          const [frame] = await chrome.scripting.executeScript({
+            target: context.target,
+            func: pinPanel,
+            args: [src.href],
+          })
+          if (frame.result) return window.close()
+        } catch {
+          // Keep the popup usable when the page disallows embedding.
+        }
+        $('pin').disabled = false
+        notify('Unable to pin here. You can keep using this popup.')
+      }
+    }
+  }
+  if (location.hash || fen !== undefined) {
+    try {
+      game = parsePosition(fen || decodeURIComponent(location.hash.slice(1)))
+      if (popup) $('mode').textContent = 'Chess.com Analysis'
+    } catch {
+      showImport(
+        'Could not read the board automatically. Paste its FEN to continue.',
+      )
+    }
+    if (location.hash) window.history.replaceState(null, '', location.pathname)
+  }
+  showLevel()
+  reset(game, panel ? params.get('flipped') === 'true' : undefined)
+  if (panel) parent.postMessage('chess-helper:ready', '*')
 }
-reset(game)
+start()

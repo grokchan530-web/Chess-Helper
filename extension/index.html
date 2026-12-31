@@ -12,9 +12,24 @@
     <header>
       <nav>
         <h1><img src="logo.svg" alt="" />Chess Helper</h1>
+        <span id="mode"></span>
         <button id="import"><i data-icon="import"></i>Import FEN</button>
         <button id="new" class="primary">
           <i data-icon="plus"></i>New board
+        </button>
+        <button id="pin" hidden title="Keep this position open on Chess.com">
+          <i data-icon="pin"></i>Pin to page
+        </button>
+        <button id="side" hidden title="Switch sides" aria-label="Switch sides">
+          <i data-icon="flip"></i>
+        </button>
+        <button
+          id="dismiss"
+          hidden
+          title="Close Chess Helper"
+          aria-label="Close Chess Helper"
+        >
+          <i data-icon="close"></i>
         </button>
       </nav>
     </header>

@@ -15,7 +15,7 @@ export async function launch() {
     '.png': 'image/png',
   }
   const server = createServer((req, res) => {
-    const path = req.url === '/' ? '/index.html' : req.url
+    const path = req.url === '/' ? '/index.html' : req.url.split('?')[0]
     if (!/^\/(vendor\/)?[\w.-]+$/.test(path) || !mime[extname(path)])
       return res.writeHead(404).end()
     try {
