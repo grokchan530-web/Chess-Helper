@@ -36,7 +36,7 @@ foreach ($file in $files) {
     }
 }
 Write-Output "Chess Helper $($manifest.version) installed and verified in $folder"
-Write-Output 'At brave://extensions/ click Reload. For a first install, enable Developer mode and choose Load unpacked.'
+Write-Output "At brave://extensions/ disable old copies. Reload and verify version $($manifest.version). If needed, enable Developer mode and Load unpacked from the folder above."
 if ($NoLaunch) { return }
 
 $brave = @($env:ProgramFiles, ${env:ProgramFiles(x86)}, $env:LOCALAPPDATA) |

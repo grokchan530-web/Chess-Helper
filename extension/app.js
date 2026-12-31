@@ -7,8 +7,6 @@ import {
   searchSettings,
 } from './analysis.js'
 import { icon, piece } from './icons.js'
-import { getContext, pinPanel } from './import.js'
-import { toggleBoardHint } from './hints.js'
 
 const $ = (id) => document.getElementById(id)
 for (const el of document.querySelectorAll('[data-icon]'))
@@ -25,13 +23,19 @@ const files = 'abcdefgh'
 const levelIcons = ['pawn', 'knight', 'bishop', 'rook', 'crown']
 let reviewing = false
 let level = levels[1]
-try {
-  level = levels[Number(localStorage.level)] || level
-  $('searchDepth').value = localStorage.searchDepth || '0'
-  $('highlights').checked = localStorage.highlights !== 'false'
-  $('mask').checked = localStorage.mask === 'true'
-} catch {
-  // A browser may disable storage in embedded panels.
+// Options run in an extension document. The toolbar worker reads the same
+// preferences from chrome.storage without opening this page.
+const settings = globalThis.chrome?.storage?.local
+function saveSettings() {
+  const prefs = {
+    level: levels.indexOf(level),
+    depth: Number($('searchDepth').value),
+    highlights: $('highlights').checked,
+    mask: $('mask').checked,
+  }
+  if (settings)
+    settings.set(prefs).catch(() => notify('Could not save setting'))
+  else localStorage.preferences = JSON.stringify(prefs)
 }
 let game = new Chess(),
   history = [],
@@ -336,11 +340,7 @@ function showLevel() {
     btn.ariaPressed = String(levels[i] === level)
     btn.onclick = () => {
       level = levels[i]
-      try {
-        localStorage.level = i
-      } catch {
-        // Keep this selection for the current panel.
-      }
+      saveSettings()
       showLevel()
       update()
     }
@@ -362,11 +362,7 @@ function showImport(message) {
 }
 for (const key of ['searchDepth', 'highlights', 'mask']) {
   $(key).onchange = () => {
-    try {
-      localStorage[key] = key === 'searchDepth' ? $(key).value : $(key).checked
-    } catch {
-      notify('Could not save setting')
-    }
+    saveSettings()
     if (key === 'searchDepth') {
       showLevel()
       update()
@@ -414,75 +410,26 @@ $('form').onsubmit = (e) => {
   reset(position)
 }
 async function start() {
-  const panel = window !== window.top
-  const popup = !panel && location.search === '?popup'
-  const params = new URLSearchParams(location.search)
-  let fen
-  if (
-    popup &&
-    (await toggleBoardHint(levels.indexOf(level), {
-      depth: Number($('searchDepth').value),
-      highlights: $('highlights').checked,
-      mask: $('mask').checked,
-    }))
-  ) {
-    window.close()
-    return
-  }
+  const saved = settings
+    ? await settings.get(null)
+    : JSON.parse(localStorage.preferences || '{}')
+  // Migrate preferences from the previous popup when Options is first opened.
+  level = levels[saved.level ?? Number(localStorage.level)] || level
+  $('searchDepth').value = saved.depth ?? localStorage.searchDepth ?? '0'
+  $('highlights').checked =
+    saved.highlights ?? localStorage.highlights !== 'false'
+  $('mask').checked = saved.mask ?? localStorage.mask === 'true'
+  if (saved.level === undefined) saveSettings()
   document.body.hidden = false
-  if (popup || panel) {
-    document.body.classList.add('compact', panel ? 'pinned' : 'popup')
-    $('dismiss').hidden = false
-    $('mode').textContent = 'Standard practice'
-  }
-  if (panel) {
-    if (params.has('level'))
-      level = levels[Number(params.get('level'))] || level
-    $('dismiss').onclick = () => parent.postMessage('chess-helper:close', '*')
-    $('side').hidden = false
-    $('side').onclick = () => parent.postMessage('chess-helper:side', '*')
-  } else if (popup) {
-    $('dismiss').onclick = () => window.close()
-    const context = await getContext().catch(() => ({}))
-    fen = context.fen
-    if (context.variants)
-      $('mode').textContent = 'Standard practice · Variants unsupported'
-    if (context.target) {
-      $('pin').hidden = false
-      $('pin').onclick = async () => {
-        $('pin').disabled = true
-        try {
-          const src = new URL(chrome.runtime.getURL('index.html'))
-          src.searchParams.set('flipped', String(flipped))
-          src.searchParams.set('level', String(levels.indexOf(level)))
-          src.hash = encodeURIComponent(game.fen())
-          const [frame] = await chrome.scripting.executeScript({
-            target: context.target,
-            func: pinPanel,
-            args: [src.href],
-          })
-          if (frame.result) return window.close()
-        } catch {
-          // Keep the popup usable when the page disallows embedding.
-        }
-        $('pin').disabled = false
-        notify('Unable to pin here. You can keep using this popup.')
-      }
-    }
-  }
-  if (location.hash || fen !== undefined) {
+  if (location.hash) {
     try {
-      game = parsePosition(fen || decodeURIComponent(location.hash.slice(1)))
-      if (popup) $('mode').textContent = 'Chess.com Analysis'
+      game = parsePosition(decodeURIComponent(location.hash.slice(1)))
     } catch {
-      showImport(
-        'Could not read the board automatically. Paste its FEN to continue.',
-      )
+      showImport('Could not read the position. Paste its FEN to continue.')
     }
-    if (location.hash) window.history.replaceState(null, '', location.pathname)
+    window.history.replaceState(null, '', location.pathname)
   }
   showLevel()
-  reset(game, panel ? params.get('flipped') === 'true' : undefined)
-  if (panel) parent.postMessage('chess-helper:ready', '*')
+  reset(game)
 }
 start()

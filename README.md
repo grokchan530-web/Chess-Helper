@@ -6,7 +6,11 @@ Open [Play Bots](https://www.chess.com/play/computer) or [Analysis](https://www.
 
 - Play your moves normally. Hints update as the position changes. In bot games the side at the bottom gets hints on its turn.
 - Right-click the extension icon and choose **Options** to change the engine level. Toggle hints off and back on to use your selection.
-- On other pages, the icon opens a separate standard chess practice board in a popup. It doesn't read human games or nonstandard variant positions.
+- On unsupported pages the toolbar displays **!**. It does not open a tab or popup. The practice board and PGN review are only in **Options**.
+
+## If clicking still opens a practice tab
+
+Open `brave://extensions/` and disable any old or duplicate Chess Helper entries. Enable Developer mode. After updating, reload the copy at `%LOCALAPPDATA%\Chess Helper\extension` and check its version. If Brave points to a different folder, click **Load unpacked** and select the installed folder. Pin the entry whose tooltip says **Chess Helper 1.2.1 — Toggle board arrow**. Refresh the Chess.com page once.
 
 ## Brave on Windows with PowerShell
 
@@ -50,7 +54,7 @@ Right-click Chess Helper and choose **Options → Review PGN**. Paste the PGN of
 - To compare lines, open **Options** and paste a standard chess position using **Import FEN**.
 - A purple arrow shows the suggestion. Orange shows a possible reply after that move. This is Stockfish's forecast, not a prediction of a particular player's behavior. Select another candidate line to compare. Scores are in pawns from White's perspective. M indicates forced mate.
 - Click **Play** to try the selected move locally, or click a piece and its destination. The engine analyzes the resulting position for the side to move. Use the left and right arrow keys or click the history to revisit moves. Playing from an earlier position replaces later moves.
-- The toolbar above the board toggles arrows, flips the board, and copies FEN. A FEN snapshot does not contain prior moves or repetition history. Copy it before closing the popup or panel to keep the position. Pinning transfers the current position, orientation and level. The pinned panel starts a new move history.
+- The toolbar above the board toggles arrows, flips the board, and copies FEN. A FEN snapshot does not contain prior moves or repetition history. Copy it before closing Options to keep the position.
 
 | Level | Target search time | Stockfish skill |
 | --- | ---: | ---: |
@@ -64,18 +68,18 @@ The names are playful difficulty labels. They don't imply a rating, endorsement 
 
 ## Privacy and fair play
 
-Use for training and post-game analysis. Follow [Chess.com's fair play policy](https://www.chess.com/legal/fair-play). The toolbar uses activeTab and scripting on request. The arrow reads positions only on Chess.com bot and analysis routes. It stops when you click again, reload or leave those routes. When no FEN is available, the fallback reads visible pieces and highlights. In that case castling and en passant rights may be unavailable and the turn is inferred. The separate practice popup can be pinned manually on other Chess.com pages. It does not monitor live games, play moves on Chess.com or send positions to a server. Only the engine and display preferences are saved. PGN review stays local.
+Use for training and post-game analysis. Follow [Chess.com's fair play policy](https://www.chess.com/legal/fair-play). The toolbar uses activeTab and scripting on request. The arrow reads positions only on Chess.com bot and analysis routes. It stops when you click again, reload or leave those routes. When no FEN is available, the fallback reads visible pieces and highlights. In that case castling and en passant rights may be unavailable and the turn is inferred. It does not monitor live games, play moves on Chess.com or send positions to a server. Only the engine and display preferences are saved. PGN review stays local.
 
 ## Development
 
-Use Node.js 22+ and npm. The unpacked extension is checked in so you can edit the files in `extension/` directly, reload the extension and reopen the popup.
+Use Node.js 22+ and npm. The unpacked extension is checked in so you can edit the files in `extension/` directly, reload the extension and refresh your board.
 
 - `npm ci --ignore-scripts` installs the locked dependencies.
 - `npm run build` refreshes the bundled assets in `extension/vendor/`.
-- `npm test` runs the unit checks, including a simulated toolbar import.
-- `npm run smoke` requires Chromium at /usr/bin/chromium or a CHROMIUM environment variable pointing to the executable. It serves the extension page on loopback with the manifest CSP, exercises the real engine and board, and tests the popup, pinned panel and red arrow on simulated Chess.com pages. Test the toolbar separately in an extension-enabled browser.
+- `npm test` runs the unit checks, including toolbar route and tab selection checks.
+- `npm run smoke` requires Chromium at /usr/bin/chromium or a CHROMIUM environment variable pointing to the executable. It serves the extension page on loopback with the manifest CSP, exercises the real engine and board, and tests the red arrow on a simulated Chess.com board.
 
-- `npm run brave` loads the unpacked extension in a temporary Brave profile to test PGN review, engine depth and saved settings. Set `CHROMIUM` to the Brave executable and optionally set `EXTENSION_DIR` to a PowerShell-installed copy.
+- `npm run brave` loads the unpacked extension in a temporary Brave profile to test PGN review, engine depth and saved settings. It also triggers the installed toolbar action on simulated Chess.com pages and checks that no tabs open or navigate. Use a recent Brave with Chrome DevTools Protocol support for `Extensions.triggerAction`. Set `CHROMIUM` to the Brave executable and optionally set `EXTENSION_DIR` to a PowerShell-installed copy.
 
 ### Building the Windows installer
 

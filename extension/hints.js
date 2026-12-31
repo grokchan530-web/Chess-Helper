@@ -1,36 +1,34 @@
 const supported =
-  /^https:\/\/(?:www\.)?chess\.com\/(?:play\/(?:computer|bots)|game\/computer|analysis)(?:[/?#]|$)/
+  /^https:\/\/(?:www\.)?chess\.com\/(?:[a-z]{2}(?:-[a-zA-Z]{2})?\/)?(?:play\/(?:computer|bots)|game\/computer|analysis)(?:[/?#]|$)/
 
-export async function toggleBoardHint(level, preferences) {
-  try {
-    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true })
-    if (!supported.test(tab?.url)) return false
-    const target = { tabId: tab.id }
-    const [{ result }] = await chrome.scripting.executeScript({
-      target,
-      func: toggleOverlay,
-      args: [
-        {
-          src: chrome.runtime.getURL('arrow.html'),
-          level,
-          preferences,
-          pattern: supported.source,
-        },
-      ],
-    })
-    if (result === 'enabled') {
-      // Only the page world can access the board's JS game object.
-      await chrome.scripting.executeScript({
+export async function toggleBoardHint(tab, level, preferences) {
+  if (!supported.test(tab?.url)) return false
+  const target = { tabId: tab.id }
+  const [{ result }] = await chrome.scripting.executeScript({
+    target,
+    func: toggleOverlay,
+    args: [
+      {
+        src: chrome.runtime.getURL('arrow.html'),
+        level,
+        preferences,
+        pattern: supported.source,
+      },
+    ],
+  })
+  if (result === 'enabled') {
+    // Only the page world can access the board's JS game object.
+    // The overlay can also infer the position from visible pieces.
+    await chrome.scripting
+      .executeScript({
         target,
         world: 'MAIN',
         func: watchPosition,
         args: [supported.source],
       })
-    }
-    return result === 'enabled' || result === 'disabled'
-  } catch {
-    return false
+      .catch(() => {})
   }
+  return result === 'enabled' || result === 'disabled'
 }
 
 // Injected in the page world. Expose only the position, never a game control.
@@ -83,7 +81,6 @@ export function toggleOverlay({ src, level, pattern, preferences = {} }) {
     return 'disabled'
   }
   if (!allowed.test(location.href)) return
-  globalThis.chessHelperDismiss?.()
   const origin = new URL(src).origin
   const frame = document.createElement('iframe')
   frame.src = src
@@ -207,7 +204,7 @@ export function toggleOverlay({ src, level, pattern, preferences = {} }) {
     const position = fen || visiblePosition(board, flipped)
     if (position) missingSince = undefined
     else missingSince ??= Date.now()
-    const bot = !location.pathname.startsWith('/analysis')
+    const bot = !location.pathname.split('/').includes('analysis')
     const waiting = bot && position.split(' ')[1] !== (flipped ? 'b' : 'w')
     frame.style.display = !position || waiting ? 'none' : 'block'
     const key = position + flipped + waiting

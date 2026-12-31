@@ -1,15 +1,15 @@
 {
   "name": "chess-helper",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "private": true,
   "type": "module",
   "scripts": {
     "build": "node build.mjs",
     "test": "node --test tests/*.test.mjs",
-    "smoke": "node tests/smoke.mjs && node tests/popup.mjs && node tests/hints.mjs",
+    "smoke": "node tests/smoke.mjs && node tests/hints.mjs",
     "installer": "node installer/build.mjs",
     "check-installer": "node installer/check.mjs",
-    "brave": "node tests/brave.mjs"
+    "brave": "node tests/brave.mjs && node tests/toolbar.mjs"
   },
   "dependencies": {
     "@fontsource-variable/inter": "5.2.8",

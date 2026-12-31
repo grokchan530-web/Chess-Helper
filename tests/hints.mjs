@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { launch } from './launch.mjs'
-import { toggleOverlay, watchPosition } from '../extension/hints.js'
+import { toggleBoardHint } from '../extension/hints.js'
 import { Chess } from '../extension/vendor/chess.js'
 import { piece } from '../extension/icons.js'
 
@@ -69,34 +69,23 @@ try {
     board.game = { getFEN: () => board.fen }
     board.fen = fen
   }, game.fen())
-  await page.exposeFunction('inject', async (name, args) => {
-    const fn = { toggleOverlay, watchPosition }[name]
-    assert.ok(fn)
-    return tab.evaluate(fn, args[0])
-  })
-  await page.addInitScript(
-    ({ host, frameOrigin }) => {
-      globalThis.chrome ??= {}
-      chrome.tabs = { query: async () => [{ url: host, id: 1 }] }
-      chrome.runtime = { getURL: (file) => frameOrigin + '/' + file }
-      chrome.scripting = {
-        executeScript: async ({ func, args }) => [
-          { result: await window.inject(func.name, args) },
-        ],
-      }
-      window.close = () => (document.title = 'Closed')
-      localStorage.level = '2'
-      localStorage.mask = 'true'
-      localStorage.searchDepth = '8'
+  globalThis.chrome = {
+    runtime: { getURL: (file) => frameOrigin + '/' + file },
+    scripting: {
+      executeScript: async ({ func, args }) => [
+        { result: await tab.evaluate(func, args[0]) },
+      ],
     },
-    { host, frameOrigin },
-  )
+  }
   async function toggle() {
-    await page.goto(url + '/' + manifest.action.default_popup)
-    await page.waitForFunction(() => document.title === 'Closed', null, {
-      timeout: 5000,
-    })
-    assert.equal(await page.locator('#board').isVisible(), false)
+    assert.equal(
+      await toggleBoardHint({ url: tab.url(), id: 1 }, 2, {
+        mask: true,
+        depth: 8,
+        highlights: true,
+      }),
+      true,
+    )
   }
   await toggle()
   const overlay = tab.frameLocator('iframe')

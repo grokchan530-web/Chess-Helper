@@ -7,7 +7,7 @@ import {
   describeLine,
   parseInfo,
 } from '../extension/analysis.js'
-import { getContext, readPosition } from '../extension/import.js'
+import { toggleBoardHint } from '../extension/hints.js'
 
 test('levels increase both skill and thinking time', () => {
   assert.equal(levels.length, 5)
@@ -38,43 +38,38 @@ test('engine lines show SAN and stop at an invalid move', () => {
     ['e4', 'c5'],
   )
 })
-test('Chess.com analysis click imports a snapshot and no other route is read', async () => {
-  let injected = 0
-  const fen = new Chess().fen()
+test('toolbar only injects on bot and analysis pages, in the clicked tab', async () => {
+  const calls = []
   globalThis.chrome = {
+    runtime: { getURL: (file) => 'chrome-extension://test/' + file },
     scripting: {
-      executeScript: async ({ func }) => {
-        injected++
-        return [{ result: func() }]
+      executeScript: async ({ target, func }) => {
+        calls.push([target.tabId, func.name])
+        return [{ result: 'enabled' }]
       },
     },
-    tabs: { query: async () => [{ url: location.href, id: 3 }] },
   }
-  globalThis.document = {
-    querySelector: () => ({ game: { getFEN: () => fen } }),
-  }
-  async function click(url) {
-    globalThis.location = new URL(url)
-    return getContext()
-  }
-  const analysis = await click('https://www.chess.com/analysis/game/live/123')
-  assert.equal(analysis.fen, fen)
-  assert.deepEqual(await click('https://chess.com/variants'), {
-    target: { tabId: 3 },
-    variants: true,
-  })
   for (const url of [
     'https://www.chess.com/game/live/123',
-    'https://chess.com/play',
+    'https://www.chess.com/variants',
     'https://chess.com/analysisother',
+    'https://chess.com.example.org/analysis',
+    'https://example.com/',
+    undefined,
+  ])
+    assert.equal(await toggleBoardHint({ url, id: 3 }, 1, {}), false)
+  assert.deepEqual(calls, [])
+  for (const url of [
+    'https://www.chess.com/analysis/game/live/123',
+    'https://chess.com/game/computer/123',
+    'https://www.chess.com/ru/play/computer?bot=zach',
   ]) {
-    assert.equal((await click(url)).fen, undefined)
-    assert.equal(readPosition(), undefined)
+    assert.equal(await toggleBoardHint({ url, id: 7 }, 1, {}), true)
+    assert.deepEqual(calls.splice(0), [
+      [7, 'toggleOverlay'],
+      [7, 'watchPosition'],
+    ])
   }
-  assert.deepEqual(await click('https://chess.com.example.org/analysis'), {})
-  assert.equal(injected, 1)
-  document.querySelector = () => null
-  assert.equal((await click('https://chess.com/analysis')).fen, null)
 })
 
 test('review accepts completed games and depth choices are bounded', async () => {

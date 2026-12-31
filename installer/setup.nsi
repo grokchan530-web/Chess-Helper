@@ -151,7 +151,7 @@ Function FinishSetup
   ${NSD_CreateButton} 0 86u 96u 18u "Copy folder path"
   Pop $0
   ${NSD_OnClick} $0 CopyFolder
-  ${NSD_CreateLabel} 0 116u 100% 27u "Already loaded Chess Helper? Click Reload on its extension card instead. Keep the installation folder in place."
+  ${NSD_CreateLabel} 0 116u 100% 27u "Updating? Disable old copies. Reload Chess Helper and check version ${VERSION}. If the version differs, load the folder above."
   Pop $0
   ${If} $Launch == ${BST_CHECKED}
     Call OpenBrowser
