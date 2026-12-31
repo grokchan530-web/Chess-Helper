@@ -13,6 +13,9 @@
       <nav>
         <h1><img src="logo.svg" alt="" />Chess Helper</h1>
         <span id="mode"></span>
+        <button class="full-only" id="review">
+          <i data-icon="moves"></i>Review PGN
+        </button>
         <button id="import"><i data-icon="import"></i>Import FEN</button>
         <button id="new" class="primary">
           <i data-icon="plus"></i>New board
@@ -52,6 +55,7 @@
             <i data-icon="copy"></i>
           </button>
         </div>
+        <div id="comparison" hidden></div>
         <div class="position">
           <div id="board" aria-label="Chessboard"></div>
           <svg id="overlay" viewBox="0 0 800 800" aria-hidden="true"></svg>
@@ -84,6 +88,26 @@
         <section class="panel level">
           <h2><i data-icon="levels"></i>Engine level<span id="time"></span></h2>
           <div id="levels"></div>
+          <div class="preferences full-only">
+            <label
+              >Search depth
+              <select id="searchDepth" aria-label="Search depth">
+                <option value="0">Auto</option>
+                <option>8</option>
+                <option>12</option>
+                <option>16</option>
+                <option>20</option>
+              </select>
+            </label>
+            <label
+              ><input id="highlights" type="checkbox" checked />Highlight
+              squares</label
+            >
+            <label
+              ><input id="mask" type="checkbox" />Hide player names during
+              hints</label
+            >
+          </div>
         </section>
         <section class="panel coach">
           <h2>
@@ -97,6 +121,34 @@
         </section>
       </aside>
     </main>
+    <dialog id="reviewDialog">
+      <form id="reviewForm">
+        <h2>
+          Review a finished game<button
+            type="button"
+            class="close"
+            aria-label="Close"
+          >
+            <i data-icon="close"></i>
+          </button>
+        </h2>
+        <p>
+          Copy the PGN from Chess.com’s Share menu. Step through the game to
+          compare each move with Stockfish’s top choice.
+        </p>
+        <label for="pgn">Finished game (PGN)</label>
+        <textarea
+          id="pgn"
+          rows="7"
+          maxlength="100000"
+          required
+          spellcheck="false"
+          placeholder="1. e4 e5 2. Nf3 Nc6 …"
+        ></textarea>
+        <p id="reviewError" role="alert"></p>
+        <button class="primary">Start review</button>
+      </form>
+    </dialog>
     <dialog id="load">
       <form id="form">
         <h2>
@@ -104,10 +156,7 @@
             <i data-icon="close"></i>
           </button>
         </h2>
-        <p id="hint">
-          Click Chess Helper on a Chess.com Analysis board to import it, or
-          paste a FEN below.
-        </p>
+        <p id="hint">Paste a standard chess position below.</p>
         <label for="fen">Position (FEN)</label>
         <textarea
           id="fen"

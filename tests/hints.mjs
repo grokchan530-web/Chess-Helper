@@ -45,7 +45,7 @@ const body = `<!doctype html><style>
  wc-chess-board {display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);width:640px;height:640px}
  svg {width:100%;height:100%;display:block}
  .pink{background:#ec94a6}.light{background:#f6f1f0}
- </style><wc-chess-board>${squares}</wc-chess-board>`
+ </style><wc-chess-board>${squares}</wc-chess-board><div class="player-component"><span class="user-username-component">Test Player</span></div>`
 try {
   await tab.route('https://www.chess.com/**', (r) => {
     if (r.request().url().endsWith('pieces.svg'))
@@ -86,6 +86,8 @@ try {
       }
       window.close = () => (document.title = 'Closed')
       localStorage.level = '2'
+      localStorage.mask = 'true'
+      localStorage.searchDepth = '8'
     },
     { host, frameOrigin },
   )
@@ -129,6 +131,12 @@ try {
     )
   }
   await checkMove(false)
+  assert.equal(await tab.locator('.user-username-component').isVisible(), false)
+  assert.equal(await overlay.locator('#squares rect').count(), 2)
+  assert.equal(
+    await overlay.locator('#squares').getAttribute('display'),
+    'inline',
+  )
   assert.equal(
     await tab
       .locator('iframe')
@@ -171,6 +179,7 @@ try {
   await toggle()
   assert.equal(await tab.locator('iframe').count(), 0)
   assert.equal(tab.url(), host)
+  assert.equal(await tab.locator('.user-username-component').isVisible(), true)
   await tab.evaluate(() => {
     delete document.querySelector('wc-chess-board').game
   })

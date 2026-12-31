@@ -1,5 +1,11 @@
 import { Chess } from './vendor/chess.js'
-import { levels, analyze, parsePosition } from './analysis.js'
+import {
+  levels,
+  analyze,
+  parsePosition,
+  loadReview,
+  searchSettings,
+} from './analysis.js'
 import { icon, piece } from './icons.js'
 import { getContext, pinPanel } from './import.js'
 import { toggleBoardHint } from './hints.js'
@@ -17,9 +23,13 @@ const names = {
 }
 const files = 'abcdefgh'
 const levelIcons = ['pawn', 'knight', 'bishop', 'rook', 'crown']
+let reviewing = false
 let level = levels[1]
 try {
   level = levels[Number(localStorage.level)] || level
+  $('searchDepth').value = localStorage.searchDepth || '0'
+  $('highlights').checked = localStorage.highlights !== 'false'
+  $('mask').checked = localStorage.mask === 'true'
 } catch {
   // A browser may disable storage in embedded panels.
 }
@@ -55,12 +65,26 @@ function arrow(move, color, width) {
     <path d="M${length} 0l-37 -25v50z" fill="${color}"/></g>`
 }
 
+function reviewArrow(move) {
+  const highlights = [move.from, move.to].map((sq) => {
+    const [x, y] = coordinate(sq)
+    return `<rect x="${100 * x}" y="${100 * y}" width="100" height="100" fill="#35d990" opacity=".27"/>`
+  })
+  return (
+    ($('highlights').checked ? highlights.join('') : '') +
+    arrow(move, '#139761', 10)
+  )
+}
+
 function drawArrows() {
   const [move, reply] = lines[active]?.moves || []
   $('overlay').innerHTML =
     !move || selected || $('arrows').ariaPressed === 'false'
       ? ''
-      : arrow(move, '#6743ea', 17) + (reply ? arrow(reply, '#ed8622', 13) : '')
+      : reviewing
+        ? reviewArrow(move)
+        : arrow(move, '#6743ea', 17) +
+          (reply ? arrow(reply, '#ed8622', 13) : '')
 }
 
 function drawBoard() {
@@ -91,6 +115,7 @@ function drawBoard() {
 }
 
 function play(move) {
+  reviewing = false
   const result = game.move({
     from: move.from,
     to: move.to,
@@ -146,7 +171,11 @@ $('back').onclick = () => go(cursor - 1)
 $('next').onclick = () => go(cursor + 1)
 $('last').onclick = () => go(history.length)
 document.onkeydown = (e) => {
-  if (document.querySelector('dialog[open]')) return
+  if (
+    document.querySelector('dialog[open]') ||
+    e.target.matches('select,input')
+  )
+    return
   if (e.key === 'ArrowLeft') go(cursor - 1)
   if (e.key === 'ArrowRight') go(cursor + 1)
 }
@@ -207,6 +236,14 @@ function suggestion(move, title, kind) {
 }
 function showAnalysis() {
   const [move, reply] = lines[active].moves
+  if (reviewing && history[cursor]) {
+    const played = history[cursor].san
+    const best = lines[0].moves[0].san
+    $('comparison').textContent =
+      played === best
+        ? 'Played ' + played + ' · Top choice'
+        : 'Played ' + played + ' · Engine prefers ' + best
+  }
   $('analysis').innerHTML = `<div class="pair">
     ${suggestion(move, 'Suggested move', 'suggested')}
     ${suggestion(reply, 'Likely reply', 'reply') || '<div class="suggestion reply">' + (move.san.endsWith('#') ? 'Checkmate' : 'No reply shown') + '</div>'}
@@ -247,6 +284,10 @@ function update() {
   active = 0
   drawBoard()
   showHistory()
+  $('comparison').hidden = !reviewing
+  $('comparison').textContent = history[cursor]
+    ? 'Played ' + history[cursor].san + ' · Analyzing…'
+    : 'End of game'
   const end = ending()
   $('turn').className = game.turn()
   $('turn').textContent =
@@ -265,7 +306,10 @@ function update() {
     '<div class="status"><div class="spinner"></div>Thinking…</div>'
   cancel = analyze(
     game.fen(),
-    level,
+    searchSettings(
+      reviewing ? { ...level, skill: 20 } : level,
+      Number($('searchDepth').value),
+    ),
     (depth) => ($('depth').textContent = 'Depth ' + depth),
     (results) => {
       lines = results
@@ -285,7 +329,9 @@ $('levels').innerHTML = levels
   )
   .join('')
 function showLevel() {
-  $('time').innerHTML = icon('clock') + level.ms / 1000 + 's'
+  $('time').innerHTML =
+    icon('clock') +
+    (Number($('searchDepth').value) ? '15s limit' : level.ms / 1000 + 's')
   Array.from($('levels').children).forEach((btn, i) => {
     btn.ariaPressed = String(levels[i] === level)
     btn.onclick = () => {
@@ -301,6 +347,7 @@ function showLevel() {
   })
 }
 function reset(position, viewFlipped = position.turn() === 'b') {
+  reviewing = false
   game = position
   history = []
   cursor = 0
@@ -312,6 +359,42 @@ function showImport(message) {
   $('fen').value = ''
   $('load').showModal()
   $('fen').focus()
+}
+for (const key of ['searchDepth', 'highlights', 'mask']) {
+  $(key).onchange = () => {
+    try {
+      localStorage[key] = key === 'searchDepth' ? $(key).value : $(key).checked
+    } catch {
+      notify('Could not save setting')
+    }
+    if (key === 'searchDepth') {
+      showLevel()
+      update()
+    } else drawArrows()
+  }
+}
+$('review').onclick = () => {
+  $('reviewError').textContent = ''
+  $('reviewDialog').showModal()
+  $('pgn').focus()
+}
+$('reviewForm').onsubmit = (event) => {
+  event.preventDefault()
+  let review
+  try {
+    review = loadReview($('pgn').value)
+  } catch {
+    $('reviewError').textContent =
+      'Paste a complete standard game including its final result.'
+    return
+  }
+  $('reviewDialog').close()
+  game = review.position
+  history = review.moves
+  cursor = 0
+  flipped = false
+  reviewing = true
+  update()
 }
 $('new').onclick = () => reset(new Chess())
 $('import').onclick = () => showImport()
@@ -335,7 +418,14 @@ async function start() {
   const popup = !panel && location.search === '?popup'
   const params = new URLSearchParams(location.search)
   let fen
-  if (popup && (await toggleBoardHint(levels.indexOf(level)))) {
+  if (
+    popup &&
+    (await toggleBoardHint(levels.indexOf(level), {
+      depth: Number($('searchDepth').value),
+      highlights: $('highlights').checked,
+      mask: $('mask').checked,
+    }))
+  ) {
     window.close()
     return
   }

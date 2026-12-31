@@ -8,6 +8,14 @@ Open [Play Bots](https://www.chess.com/play/computer) or [Analysis](https://www.
 - Right-click the extension icon and choose **Options** to change the engine level. Toggle hints off and back on to use your selection.
 - On other pages, the icon opens a separate standard chess practice board in a popup. It doesn't read human games or nonstandard variant positions.
 
+## Brave on Windows with PowerShell
+
+1. Download the [ZIP](https://github.com/grokchan530-web/Chess-Helper/archive/refs/heads/main.zip), extract it and open PowerShell in the folder containing `Install-Brave.ps1`.
+2. Run `.\Install-Brave.ps1`. It copies the local extension to `%LOCALAPPDATA%\Chess Helper\extension`, verifies each file, then opens the folder and Brave. If your system blocks unsigned scripts, use manual installation below.
+3. In `brave://extensions/`, click **Reload** on an existing installation. For a first install, enable **Developer mode**, click **Load unpacked** and select that folder. If you originally used a different folder, update that one or remove the old entry first.
+
+The script uses no network downloads or browser policy changes. You can use `-NoLaunch` to skip opening Brave. To uninstall a PowerShell-only installation, remove Chess Helper in Brave and delete its extension folder.
+
 ## Windows installer
 
 [Download Chess-Helper-Setup.exe](https://github.com/grokchan530-web/Chess-Helper/raw/refs/heads/main/downloads/Chess-Helper-Setup.exe) for Brave, Google Chrome or Microsoft Edge. The installer is unsigned, so Windows may show an unknown publisher warning.
@@ -26,6 +34,16 @@ The default location is `%LOCALAPPDATA%\Chess Helper\extension`. Leave it in pla
 4. Pin **Chess Helper** using the browser's Extensions menu.
 
 The engine and pieces are included. No account, API key, build step or external server is required.
+
+## Review a finished game
+
+Right-click Chess Helper and choose **Options → Review PGN**. Paste the PGN of one completed standard game, including its result. Step through it with the arrow keys to compare each played move with Stockfish’s top choice. The green arrow shows the selected candidate. Trying a different move replaces the remaining line and switches to practice. Review uses full engine skill and the selected time or depth limit.
+
+![Finished game review in Brave](review.png)
+
+- **Search depth** defaults to Auto, using the five time settings below. Fixed depths of 8, 12, 16 or 20 use a 15-second search limit, so actual depth can vary.
+- **Highlight squares** shades the start and end squares under the arrow.
+- **Hide player names during hints** hides supported board labels while hints run. It cannot cover all site layouts, chat, avatars or account details. Check your stream preview before going live.
 
 ## Optional practice board
 
@@ -46,7 +64,7 @@ The names are playful difficulty labels. They don't imply a rating, endorsement 
 
 ## Privacy and fair play
 
-Use for training and post-game analysis. Follow [Chess.com's fair play policy](https://www.chess.com/legal/fair-play). The toolbar uses activeTab and scripting on request. The arrow reads positions only on Chess.com bot and analysis routes. It stops when you click again, reload or leave those routes. When no FEN is available, the fallback reads visible pieces and highlights. In that case castling and en passant rights may be unavailable and the turn is inferred. The separate practice popup can be pinned manually on other Chess.com pages. It does not monitor live games, play moves on Chess.com or send positions to a server. Only the chosen level is saved by the app.
+Use for training and post-game analysis. Follow [Chess.com's fair play policy](https://www.chess.com/legal/fair-play). The toolbar uses activeTab and scripting on request. The arrow reads positions only on Chess.com bot and analysis routes. It stops when you click again, reload or leave those routes. When no FEN is available, the fallback reads visible pieces and highlights. In that case castling and en passant rights may be unavailable and the turn is inferred. The separate practice popup can be pinned manually on other Chess.com pages. It does not monitor live games, play moves on Chess.com or send positions to a server. Only the engine and display preferences are saved. PGN review stays local.
 
 ## Development
 
@@ -56,6 +74,8 @@ Use Node.js 22+ and npm. The unpacked extension is checked in so you can edit th
 - `npm run build` refreshes the bundled assets in `extension/vendor/`.
 - `npm test` runs the unit checks, including a simulated toolbar import.
 - `npm run smoke` requires Chromium at /usr/bin/chromium or a CHROMIUM environment variable pointing to the executable. It serves the extension page on loopback with the manifest CSP, exercises the real engine and board, and tests the popup, pinned panel and red arrow on simulated Chess.com pages. Test the toolbar separately in an extension-enabled browser.
+
+- `npm run brave` loads the unpacked extension in a temporary Brave profile to test PGN review, engine depth and saved settings. Set `CHROMIUM` to the Brave executable and optionally set `EXTENSION_DIR` to a PowerShell-installed copy.
 
 ### Building the Windows installer
 

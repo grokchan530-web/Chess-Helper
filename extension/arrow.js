@@ -1,9 +1,9 @@
-import { analyze, levels, parsePosition } from './analysis.js'
+import { analyze, levels, parsePosition, searchSettings } from './analysis.js'
 
 const hint = document.getElementById('hint')
 let cancel, pending
 
-function draw({ from, to }, flipped) {
+function draw({ from, to }, flipped, highlights) {
   const xy = (sq) => {
     const x = sq.charCodeAt(0) - 97,
       y = 8 - Number(sq[1])
@@ -17,6 +17,18 @@ function draw({ from, to }, flipped) {
     'transform',
     `translate(${x * 100 + 50},${y * 100 + 50}) rotate(${angle})`,
   )
+  const squares = document.getElementById('squares')
+  squares.setAttribute('display', highlights ? 'inline' : 'none')
+  squares.setAttribute('transform', `rotate(${-angle})`)
+  document
+    .getElementById('origin')
+    .setAttribute('transform', 'translate(-50,-50)')
+  document
+    .getElementById('destination')
+    .setAttribute(
+      'transform',
+      `translate(${(a - x) * 100 - 50},${(b - y) * 100 - 50})`,
+    )
   document.getElementById('shaft').setAttribute('d', `M18 0H${end - 12}`)
   document
     .getElementById('head')
@@ -30,7 +42,7 @@ window.addEventListener('message', (event) => {
     !/^https:\/\/(www\.)?chess\.com$/.test(event.origin)
   )
     return
-  const { fen, level, flipped } = event.data || {}
+  const { fen, level, flipped, depth, highlights } = event.data || {}
   if (
     typeof fen !== 'string' ||
     fen.length > 120 ||
@@ -53,9 +65,9 @@ window.addEventListener('message', (event) => {
     if (game.isGameOver()) return
     cancel = analyze(
       game.fen(),
-      levels[level],
+      searchSettings(levels[level], depth),
       () => {},
-      (lines) => draw(lines[0].moves[0], flipped),
+      (lines) => draw(lines[0].moves[0], flipped, highlights),
       () => parent.postMessage('hint-error', event.origin),
     )
   }, 100)

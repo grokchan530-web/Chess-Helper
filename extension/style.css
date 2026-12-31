@@ -876,3 +876,64 @@ textarea {
     padding: 6px;
   }
 }
+.compact .full-only {
+  display: none;
+}
+.preferences {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px 18px;
+  margin-top: 14px;
+  color: #c6c6d6;
+  font-size: 12px;
+}
+.preferences label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+.preferences input {
+  margin: 0;
+  accent-color: var(--accent);
+}
+.preferences select {
+  color: var(--accent);
+  font: inherit;
+  font-weight: 600;
+  padding: 4px;
+  background: #272333;
+  border: 1px solid #49405e;
+  border-radius: 6px;
+}
+#reviewError {
+  color: #ffac94;
+}
+#comparison {
+  background: #1b322d;
+  border: 1px solid #345249;
+  color: #9eeacd;
+  padding: 12px;
+  border-radius: 10px;
+  margin-bottom: 12px;
+  font-weight: 600;
+}
+@media (max-width: 620px) {
+  body:not(.compact) nav {
+    flex-wrap: wrap;
+    height: auto;
+    padding-block: 10px;
+  }
+  body:not(.compact) h1 {
+    width: 100%;
+  }
+}
+@media (min-width: 851px) {
+  body:has(#comparison:not([hidden])) {
+    --size: clamp(440px, calc(100vh - 284px), 694px);
+  }
+  main:has(#comparison:not([hidden])) {
+    margin-block: clamp(12px, calc((100vh - var(--size) - 252px) / 2), 36px);
+  }
+}

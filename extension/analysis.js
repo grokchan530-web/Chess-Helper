@@ -8,6 +8,26 @@ export const levels = [
   { name: 'Magnus Carlsen', ms: 6500, skill: 20 },
 ]
 
+export function loadReview(text) {
+  if (text.length > 100000) throw Error('Game too large')
+  const game = new Chess()
+  game.loadPgn(text.trim())
+  if (
+    !['1-0', '0-1', '1/2-1/2'].includes(game.getHeaders().Result) &&
+    !game.isGameOver()
+  )
+    throw Error('Unfinished game')
+  const moves = game.history({ verbose: true })
+  if (!moves.length) throw Error('Missing moves')
+  return { position: parsePosition(moves[0].before), moves }
+}
+
+// Each fixed depth is also bounded by a time limit on slower devices.
+export function searchSettings(level, depth) {
+  if (![8, 12, 16, 20].includes(depth)) return level
+  return { ...level, depth, ms: 15000 }
+}
+
 export function parsePosition(text) {
   const fen = text.trim().replace(/\s+/g, ' ')
   const [board, turn, rights, ep, half, full] = fen.split(' ')
@@ -109,7 +129,11 @@ export function analyze(fen, level, onDepth, onResult, onError) {
       worker.postMessage('setoption name MultiPV value 4')
       worker.postMessage('setoption name Skill Level value ' + level.skill)
       worker.postMessage('position fen ' + fen)
-      worker.postMessage('go movetime ' + level.ms)
+      worker.postMessage(
+        'go movetime ' +
+          level.ms +
+          (level.depth ? ' depth ' + level.depth : ''),
+      )
     }
     const info = parseInfo(data)
     if (info) {

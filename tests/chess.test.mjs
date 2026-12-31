@@ -76,3 +76,14 @@ test('Chess.com analysis click imports a snapshot and no other route is read', a
   document.querySelector = () => null
   assert.equal((await click('https://chess.com/analysis')).fen, null)
 })
+
+test('review accepts completed games and depth choices are bounded', async () => {
+  const { loadReview, searchSettings } = await import(
+    '../extension/analysis.js'
+  )
+  assert.throws(() => loadReview('1. e4 e5 *'))
+  assert.throws(() => loadReview('1. e4 e6 2. Kf8 0-1'))
+  assert.equal(loadReview('1. d4 d5 1/2-1/2').moves.length, 2)
+  assert.equal(searchSettings(levels[2], 16).depth, 16)
+  assert.equal(searchSettings(levels[2], 80), levels[2])
+})

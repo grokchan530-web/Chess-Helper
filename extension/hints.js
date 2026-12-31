@@ -1,7 +1,7 @@
 const supported =
   /^https:\/\/(?:www\.)?chess\.com\/(?:play\/(?:computer|bots)|game\/computer|analysis)(?:[/?#]|$)/
 
-export async function toggleBoardHint(level) {
+export async function toggleBoardHint(level, preferences) {
   try {
     const [tab] = await chrome.tabs.query({ active: true, currentWindow: true })
     if (!supported.test(tab?.url)) return false
@@ -13,6 +13,7 @@ export async function toggleBoardHint(level) {
         {
           src: chrome.runtime.getURL('arrow.html'),
           level,
+          preferences,
           pattern: supported.source,
         },
       ],
@@ -75,7 +76,7 @@ export function watchPosition(pattern) {
 
 // Injected in the extension's isolated world. The transparent frame runs
 // Stockfish under the extension CSP and never intercepts board interactions.
-export function toggleOverlay({ src, level, pattern }) {
+export function toggleOverlay({ src, level, pattern, preferences = {} }) {
   const allowed = new RegExp(pattern)
   if (globalThis.chessHelperStop) {
     globalThis.chessHelperStop()
@@ -95,6 +96,16 @@ export function toggleOverlay({ src, level, pattern }) {
     fen = '',
     current,
     missingSince
+  // Hide only board labels, leaving clocks, pieces and move input alone.
+  const privacy = document.createElement('style')
+  if (preferences.mask) {
+    privacy.textContent = `
+      :is(.player-component, .board-layout-player, [data-cy="player-component"])
+      :is(.user-username-component, .user-tagline-username, [data-cy="user-username"], a[href*="/member/"]) {
+        visibility: hidden !important;
+      }`
+    document.head.append(privacy)
+  }
   const started = Date.now()
   function stop(message) {
     clearInterval(timer)
@@ -104,6 +115,7 @@ export function toggleOverlay({ src, level, pattern }) {
     window.removeEventListener('resize', align)
     window.dispatchEvent(new Event('chess-helper:stop'))
     frame.remove()
+    privacy.remove()
     delete globalThis.chessHelperStop
     if (message) {
       const notice = document.createElement('div')
@@ -202,7 +214,13 @@ export function toggleOverlay({ src, level, pattern }) {
     if (key !== previous) {
       previous = key
       frame.contentWindow.postMessage(
-        { fen: waiting ? '' : position, flipped, level },
+        {
+          fen: waiting ? '' : position,
+          flipped,
+          level,
+          depth: preferences.depth,
+          highlights: preferences.highlights,
+        },
         origin,
       )
     }
