@@ -4,10 +4,20 @@ A Chrome and Edge extension for studying standard chess. Click the toolbar icon 
 
 ![Chess Helper showing a suggested move, a likely response and alternate lines](board.png)
 
-## Install from GitHub
+## Windows installer
+
+[Download Chess-Helper-Setup.exe](https://github.com/grokchan530-web/Chess-Helper/raw/refs/heads/main/downloads/Chess-Helper-Setup.exe) for Brave, Google Chrome or Microsoft Edge. The installer is unsigned, so Windows may show an unknown publisher warning.
+
+1. Run the installer. It checks your Windows default HTTPS browser and lets you change the selection. It installs the files for your Windows account without requiring administrator access.
+2. On the final screen, click **Copy folder path**. If the browser didn't open its Extensions page, enter `brave://extensions/`, `chrome://extensions/` or `edge://extensions/` in its address bar.
+3. Enable **Developer mode**, click **Load unpacked**, paste the copied path into the folder picker and click **Select Folder**. Your browser requires this step to enable the extension. Pin Chess Helper from the Extensions menu.
+
+The default location is `%LOCALAPPDATA%\Chess Helper\extension`. Leave it in place. To update, run the new installer and click **Reload** on the extension card. To uninstall, remove Chess Helper in the browser first, then uninstall Chess Helper from Windows Settings → Apps.
+
+## Manual installation
 
 1. [Download the repository ZIP](https://github.com/grokchan530-web/Chess-Helper/archive/refs/heads/main.zip) and unzip it. Keep the extracted folder.
-2. Open `chrome://extensions` in Chrome or `edge://extensions` in Edge. Enable **Developer mode**.
+2. Open `brave://extensions` in Brave, `chrome://extensions` in Chrome or `edge://extensions` in Edge. Enable **Developer mode**.
 3. Click **Load unpacked** and choose the **extension** folder containing `manifest.json`.
 4. Pin **Chess Helper** using the browser's Extensions menu.
 
@@ -42,5 +52,9 @@ Use Node.js 22+ and npm. The unpacked extension is checked in so you can edit th
 - `npm run build` refreshes the bundled assets in `extension/vendor/`.
 - `npm test` runs the unit checks, including a simulated toolbar import.
 - `npm run smoke` requires Chromium at /usr/bin/chromium or a CHROMIUM environment variable pointing to the executable. It serves the extension page on loopback with the manifest CSP, exercises the real engine and board, then shuts down. Test the toolbar separately in an extension-enabled browser.
+
+### Building the Windows installer
+
+Install NSIS 3 (tested with 3.11) and 7-Zip. With `makensis` and `7z` on PATH, run `npm run installer` followed by `npm run check-installer`. Build from a clean checkout since the installer packages every file under `extension/`. The check extracts the installer and compares the embedded files byte for byte. On Windows, also check browser selection, the copy button, loading the folder and uninstalling.
 
 See [third-party notices](extension/NOTICES.txt) for licenses and corresponding sources.

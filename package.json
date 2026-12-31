@@ -6,7 +6,9 @@
   "scripts": {
     "build": "node build.mjs",
     "test": "node --test tests/*.test.mjs",
-    "smoke": "node tests/smoke.mjs"
+    "smoke": "node tests/smoke.mjs",
+    "installer": "node installer/build.mjs",
+    "check-installer": "node installer/check.mjs"
   },
   "dependencies": {
     "@fontsource-variable/inter": "5.2.8",
