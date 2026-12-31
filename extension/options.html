@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Chess Helper options</title>
+    <link rel="stylesheet" href="options.css" />
+    <script type="module" src="options.js"></script>
+  </head>
+  <body>
+    <div id="panel">
+      <header>
+        <img src="logo.svg" alt="" width="34" height="34" />
+        <h1>Chess Helper <span>Options</span></h1>
+        <button id="back" hidden>Back to settings</button>
+        <button id="close" aria-label="Close settings" title="Close (Esc)">
+          ×
+        </button>
+      </header>
+      <main>
+        <label class="row" for="level"
+          >Engine level <span id="time"></span
+        ></label>
+        <select id="level"></select>
+        <fieldset>
+          <legend>Search depth</legend>
+          <div id="depth"></div>
+        </fieldset>
+        <label class="row setting"
+          >Highlight squares
+          <input type="checkbox" id="highlights" role="switch"
+        /></label>
+        <label class="row setting"
+          >Hide player names during hints
+          <input type="checkbox" id="mask" role="switch"
+        /></label>
+        <button id="review">
+          Practice &amp; PGN review <span aria-hidden="true">›</span>
+        </button>
+        <footer>
+          <small role="status" id="status">Changes save automatically</small>
+          <button id="done">Done</button>
+        </footer>
+      </main>
+    </div>
+  </body>
+</html>

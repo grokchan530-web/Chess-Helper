@@ -95,17 +95,33 @@ export function toggleOverlay({ src, level, pattern, preferences = {} }) {
     missingSince
   // Hide only board labels, leaving clocks, pieces and move input alone.
   const privacy = document.createElement('style')
-  if (preferences.mask) {
-    privacy.textContent = `
+  privacy.textContent = `
       :is(.player-component, .board-layout-player, [data-cy="player-component"])
       :is(.user-username-component, .user-tagline-username, [data-cy="user-username"], a[href*="/member/"]) {
         visibility: hidden !important;
       }`
-    document.head.append(privacy)
+  if (preferences.mask) document.head.append(privacy)
+
+  // Apply the on-page controls without making the player toggle hints again.
+  const changes = globalThis.chrome?.storage?.onChanged
+  function applySettings(changed, area) {
+    if (area !== 'local') return
+    if (changed.mask) {
+      if (changed.mask.newValue) document.head.append(privacy)
+      else privacy.remove()
+    }
+    if (!changed.level && !changed.depth && !changed.highlights) return
+    if (changed.level) level = changed.level.newValue
+    if (changed.depth) preferences.depth = changed.depth.newValue
+    if (changed.highlights) preferences.highlights = changed.highlights.newValue
+    previous = undefined
+    update()
   }
+  changes?.addListener(applySettings)
   const started = Date.now()
   function stop(message) {
     clearInterval(timer)
+    changes?.removeListener(applySettings)
     window.removeEventListener('message', onMessage)
     window.removeEventListener('chess-helper:position', onPosition)
     window.removeEventListener('scroll', align, true)

@@ -5,12 +5,12 @@ Open [Play Bots](https://www.chess.com/play/computer) or [Analysis](https://www.
 ![A red knight move hint on a simulated bot board](hint.png)
 
 - Play your moves normally. Hints update as the position changes. In bot games the side at the bottom gets hints on its turn.
-- Right-click the extension icon and choose **Options** to change the engine level. Toggle hints off and back on to use your selection.
-- On unsupported pages the toolbar displays **!**. It does not open a tab or popup. The practice board and PGN review are only in **Options**.
+- On Chess.com, right-click the extension icon and choose **Options**, or press **Alt+Shift+O**. A small settings panel appears over the current page. Changes save automatically and apply to active hints. Use **Done**, **×** or **Esc** to close it. If the shortcut is taken, assign one in `brave://extensions/shortcuts`.
+- On unsupported pages the toolbar displays **!**. It does not open a tab or popup. The practice board only appears if you choose **Practice & PGN review** in the settings panel.
 
 ## If clicking still opens a practice tab
 
-Open `brave://extensions/` and disable any old or duplicate Chess Helper entries. Enable Developer mode. After updating, reload the copy at `%LOCALAPPDATA%\Chess Helper\extension` and check its version. If Brave points to a different folder, click **Load unpacked** and select the installed folder. Pin the entry whose tooltip says **Chess Helper 1.2.1 — Toggle board arrow**. Refresh the Chess.com page once.
+Open `brave://extensions/` and disable any old or duplicate Chess Helper entries. Enable Developer mode. After updating, reload the copy at `%LOCALAPPDATA%\Chess Helper\extension` and check its version. If Brave points to a different folder, click **Load unpacked** and select the installed folder. Pin the entry whose tooltip says **Chess Helper 1.3.0 — Toggle board arrow**. Refresh the Chess.com page once.
 
 ## Brave on Windows with PowerShell
 
@@ -24,11 +24,13 @@ The script uses no network downloads or browser policy changes. You can use `-No
 
 [Download Chess-Helper-Setup.exe](https://github.com/grokchan530-web/Chess-Helper/raw/refs/heads/main/downloads/Chess-Helper-Setup.exe) for Brave, Google Chrome or Microsoft Edge. The installer is unsigned, so Windows may show an unknown publisher warning.
 
-1. Run the installer. It checks your Windows default HTTPS browser and lets you change the selection. It installs the files for your Windows account without requiring administrator access.
-2. On the final screen, click **Copy folder path**. If the browser didn't open its Extensions page, enter `brave://extensions/`, `chrome://extensions/` or `edge://extensions/` in its address bar.
-3. Enable **Developer mode**, click **Load unpacked**, paste the copied path into the folder picker and click **Select Folder**. Your browser requires this step to enable the extension. Pin Chess Helper from the Extensions menu.
+Run the EXE once. It installs or updates the files for your Windows account and closes automatically. It detects standard installations of Brave, Chrome and Edge, preferring the Windows default browser and falling back to Brave first. It requests the browser’s Extensions page and selects the installed folder in Explorer on first install.
 
-The default location is `%LOCALAPPDATA%\Chess Helper\extension`. Leave it in place. To update, run the new installer and click **Reload** on the extension card. To uninstall, remove Chess Helper in the browser first, then uninstall Chess Helper from Windows Settings → Apps.
+- **Updating** — Click **Reload** on the existing Chess Helper card. Confirm version 1.3.0 and refresh Chess.com.
+- **First install** — Enable **Developer mode**, click **Load unpacked** and select `%LOCALAPPDATA%\Chess Helper\extension`. Pin Chess Helper. Unpacked extension approval stays under your control.
+- **If the browser doesn’t open the manager** — Enter `brave://extensions/`, `chrome://extensions/` or `edge://extensions/` in its address bar.
+
+The installer does not change browser policies or profiles. Use `Chess-Helper-Setup.exe /S` to install files without launching the browser or Explorer. To uninstall, remove Chess Helper in the browser first and then uninstall it from Windows Settings → Apps.
 
 ## Manual installation
 
@@ -41,7 +43,7 @@ The engine and pieces are included. No account, API key, build step or external 
 
 ## Review a finished game
 
-Right-click Chess Helper and choose **Options → Review PGN**. Paste the PGN of one completed standard game, including its result. Step through it with the arrow keys to compare each played move with Stockfish’s top choice. The green arrow shows the selected candidate. Trying a different move replaces the remaining line and switches to practice. Review uses full engine skill and the selected time or depth limit.
+Right-click Chess Helper and choose **Options → Practice & PGN review → Review PGN**. Paste the PGN of one completed standard game, including its result. Step through it with the arrow keys to compare each played move with Stockfish’s top choice. The green arrow shows the selected candidate. Trying a different move replaces the remaining line and switches to practice. Review uses full engine skill and the selected time or depth limit.
 
 ![Finished game review in Brave](review.png)
 
@@ -51,7 +53,7 @@ Right-click Chess Helper and choose **Options → Review PGN**. Paste the PGN of
 
 ## Optional practice board
 
-- To compare lines, open **Options** and paste a standard chess position using **Import FEN**.
+- To compare lines, open **Options → Practice & PGN review** and paste a standard chess position using **Import FEN**.
 - A purple arrow shows the suggestion. Orange shows a possible reply after that move. This is Stockfish's forecast, not a prediction of a particular player's behavior. Select another candidate line to compare. Scores are in pawns from White's perspective. M indicates forced mate.
 - Click **Play** to try the selected move locally, or click a piece and its destination. The engine analyzes the resulting position for the side to move. Use the left and right arrow keys or click the history to revisit moves. Playing from an earlier position replaces later moves.
 - The toolbar above the board toggles arrows, flips the board, and copies FEN. A FEN snapshot does not contain prior moves or repetition history. Copy it before closing Options to keep the position.
@@ -68,7 +70,7 @@ The names are playful difficulty labels. They don't imply a rating, endorsement 
 
 ## Privacy and fair play
 
-Use for training and post-game analysis. Follow [Chess.com's fair play policy](https://www.chess.com/legal/fair-play). The toolbar uses activeTab and scripting on request. The arrow reads positions only on Chess.com bot and analysis routes. It stops when you click again, reload or leave those routes. When no FEN is available, the fallback reads visible pieces and highlights. In that case castling and en passant rights may be unavailable and the turn is inferred. It does not monitor live games, play moves on Chess.com or send positions to a server. Only the engine and display preferences are saved. PGN review stays local.
+Use for training and post-game analysis. Follow [Chess.com's fair play policy](https://www.chess.com/legal/fair-play). The toolbar uses activeTab and scripting on request. The arrow reads positions only on Chess.com bot and analysis routes. It stops when you click again, reload or leave those routes. When no FEN is available, the fallback reads visible pieces and highlights. In that case castling and en passant rights may be unavailable and the turn is inferred. It does not monitor live games, play moves on Chess.com or send positions to a server. The context menu permission adds the Options action. Only engine and display preferences are saved. PGN review stays local.
 
 ## Development
 
@@ -79,10 +81,10 @@ Use Node.js 22+ and npm. The unpacked extension is checked in so you can edit th
 - `npm test` runs the unit checks, including toolbar route and tab selection checks.
 - `npm run smoke` requires Chromium at /usr/bin/chromium or a CHROMIUM environment variable pointing to the executable. It serves the extension page on loopback with the manifest CSP, exercises the real engine and board, and tests the red arrow on a simulated Chess.com board.
 
-- `npm run brave` loads the unpacked extension in a temporary Brave profile to test PGN review, engine depth and saved settings. It also triggers the installed toolbar action on simulated Chess.com pages and checks that no tabs open or navigate. Use a recent Brave with Chrome DevTools Protocol support for `Extensions.triggerAction`. Set `CHROMIUM` to the Brave executable and optionally set `EXTENSION_DIR` to a PowerShell-installed copy.
+- `npm run brave` loads the unpacked extension in a temporary Brave profile to test PGN review, engine depth and saved settings. It also triggers the installed toolbar action on simulated Chess.com pages, exercises the injected Options panel, and checks that no tabs open or navigate. The native menu listener is unit tested separately. Use a recent Brave with Chrome DevTools Protocol support for `Extensions.triggerAction`. Set `CHROMIUM` to the Brave executable and optionally set `EXTENSION_DIR` to a PowerShell-installed copy.
 
 ### Building the Windows installer
 
-Install NSIS 3 (tested with 3.11) and 7-Zip. With `makensis` and `7z` on PATH, run `npm run installer` followed by `npm run check-installer`. Build from a clean checkout since the installer packages every file under `extension/`. The check extracts the installer and compares the embedded files byte for byte. On Windows, also check browser selection, the copy button, loading the folder and uninstalling.
+Install NSIS 3 (tested with 3.11) and 7-Zip. With `makensis` and `7z` on PATH, run `npm run installer` followed by `npm run check-installer`. Build from a clean checkout since the installer packages every file under `extension/`. The check extracts the installer and compares the embedded files byte for byte. On Windows, also check automatic browser detection, the first-run folder selection, upgrades and uninstalling.
 
 See [third-party notices](extension/NOTICES.txt) for licenses and corresponding sources.

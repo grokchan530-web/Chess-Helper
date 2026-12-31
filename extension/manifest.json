@@ -2,20 +2,25 @@
   "manifest_version": 3,
   "name": "Chess Helper",
   "description": "Toggle a red move hint on Chess.com Play Bots and Analysis boards. Five local Stockfish levels.",
-  "version": "1.2.1",
+  "version": "1.3.0",
   "action": {
-    "default_title": "Chess Helper 1.2.1 — Toggle board arrow"
+    "default_title": "Chess Helper 1.3.0 — Toggle board arrow"
   },
   "background": { "service_worker": "background.js", "type": "module" },
   "icons": { "128": "icon.png" },
   "web_accessible_resources": [
     {
-      "resources": ["arrow.html"],
+      "resources": ["arrow.html", "options.html", "index.html"],
       "matches": ["https://chess.com/*", "https://www.chess.com/*"]
     }
   ],
-  "options_page": "index.html",
-  "permissions": ["activeTab", "scripting", "storage"],
+  "commands": {
+    "open-options": {
+      "suggested_key": { "default": "Alt+Shift+O" },
+      "description": "Open Chess Helper options on Chess.com"
+    }
+  },
+  "permissions": ["activeTab", "scripting", "storage", "contextMenus"],
   "content_security_policy": {
     "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'none'"
   }
