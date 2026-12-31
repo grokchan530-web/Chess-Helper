@@ -65,7 +65,7 @@ window.addEventListener('message', (event) => {
     if (game.isGameOver()) return
     cancel = analyze(
       game.fen(),
-      searchSettings(levels[level], depth),
+      { ...searchSettings(levels[level], depth), singleHint: true },
       () => {},
       (lines) => draw(lines[0].moves[0], flipped, highlights),
       () => parent.postMessage('hint-error', event.origin),

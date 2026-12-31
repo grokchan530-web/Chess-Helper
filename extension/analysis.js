@@ -126,7 +126,9 @@ export function analyze(fen, level, onDepth, onResult, onError) {
   worker.onerror = fail
   worker.onmessage = ({ data }) => {
     if (data === 'uciok') {
-      worker.postMessage('setoption name MultiPV value 4')
+      // Practice needs alternatives. Full-strength board hints need just one line.
+      const count = level.singleHint && level.skill === 20 ? 1 : 4
+      worker.postMessage('setoption name MultiPV value ' + count)
       worker.postMessage('setoption name Skill Level value ' + level.skill)
       worker.postMessage('position fen ' + fen)
       worker.postMessage(

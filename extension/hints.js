@@ -178,6 +178,7 @@ export function toggleOverlay({ src, level, pattern, preferences = {} }) {
     update()
   }
   // Fallback for boards that expose only piece classes and last-move highlights.
+  let rights = ''
   function visiblePosition(board, flipped) {
     const root = board.shadowRoot || board
     const rows = Array.from({ length: 8 }, () => Array(8).fill('1'))
@@ -195,17 +196,48 @@ export function toggleOverlay({ src, level, pattern, preferences = {} }) {
       .join('/')
     if (!placement.includes('K') || !placement.includes('k')) return ''
     const start = placement === 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR'
+    // Only keep rights we observed. Returning a king or rook cannot restore them.
+    if (start) rights = 'KQkq'
+    const home = {
+      K: rows[7][4] === 'K' && rows[7][7] === 'R',
+      Q: rows[7][4] === 'K' && rows[7][0] === 'R',
+      k: rows[0][4] === 'k' && rows[0][7] === 'r',
+      q: rows[0][4] === 'k' && rows[0][0] === 'r',
+    }
+    rights = [...rights].filter((right) => home[right]).join('')
+    let ep = '-'
     let turn = start ? 'w' : flipped ? 'b' : 'w'
     const highlights = root.querySelectorAll('.highlight')
     if (!start && highlights.length === 2) {
+      const squares = new Set()
       for (const el of highlights) {
         const sq = el.getAttribute('class').match(/\bsquare-([1-8])([1-8])\b/)
         if (!sq) continue
+        squares.add(sq[1] + sq[2])
         const moved = rows[8 - sq[2]][sq[1] - 1]
         if (moved !== '1') turn = moved === moved.toLowerCase() ? 'w' : 'b'
       }
+      // A double pawn push is the only move that can set an en passant target.
+      for (const [file, rank] of squares) {
+        const col = Number(file) - 1
+        const pawn = rows[8 - rank][col]
+        if (
+          pawn === 'P' &&
+          rank === '4' &&
+          squares.has(file + '2') &&
+          rows[6][col] === '1'
+        )
+          ep = 'abcdefgh'[col] + '3'
+        if (
+          pawn === 'p' &&
+          rank === '5' &&
+          squares.has(file + '7') &&
+          rows[1][col] === '1'
+        )
+          ep = 'abcdefgh'[col] + '6'
+      }
     }
-    return placement + ' ' + turn + ' ' + (start ? 'KQkq' : '-') + ' - 0 1'
+    return [placement, turn, rights || '-', ep, 0, 1].join(' ')
   }
   function update() {
     if (!allowed.test(location.href) || !frame.isConnected) return stop()
@@ -226,11 +258,13 @@ export function toggleOverlay({ src, level, pattern, preferences = {} }) {
         stop('Start a bot game, then click Chess Helper.')
       return
     }
+    if (board !== current) rights = ''
     current = board
     align()
     const flipped =
       board.classList.contains('flipped') ||
       board.getAttribute('orientation') === 'black'
+    if (fen) rights = fen.split(' ')[2].replace('-', '')
     const position = fen || visiblePosition(board, flipped)
     if (position) missingSince = undefined
     else missingSince ??= Date.now()

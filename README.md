@@ -10,7 +10,7 @@ Open [Play Bots](https://www.chess.com/play/computer) or [Analysis](https://www.
 
 ## If clicking still opens a practice tab
 
-Open `brave://extensions/` and disable any old or duplicate Chess Helper entries. Enable Developer mode. After updating, reload the copy at `%LOCALAPPDATA%\Chess Helper\extension` and check its version. If Brave points to a different folder, click **Load unpacked** and select the installed folder. Pin the entry whose tooltip says **Chess Helper 1.3.1 — Toggle board arrow**. Refresh the Chess.com page once.
+Open `brave://extensions/` and disable any old or duplicate Chess Helper entries. Enable Developer mode. After updating, reload the copy at `%LOCALAPPDATA%\Chess Helper\extension` and check its version. If Brave points to a different folder, click **Load unpacked** and select the installed folder. Pin the entry whose tooltip says **Chess Helper 1.3.2 — Toggle board arrow**. Refresh the Chess.com page once.
 
 ## Brave on Windows with PowerShell
 
@@ -26,7 +26,7 @@ The script uses no network downloads or browser policy changes. You can use `-No
 
 Run the EXE once. It installs or updates the files for your Windows account and closes automatically. It detects standard installations of Brave, Chrome and Edge, preferring the Windows default browser and falling back to Brave first. It requests the browser’s Extensions page and selects the installed folder in Explorer on first install.
 
-- **Updating** — Click **Reload** on the existing Chess Helper card. Confirm version 1.3.1 and refresh Chess.com.
+- **Updating** — Click **Reload** on the existing Chess Helper card. Confirm version 1.3.2 and refresh Chess.com.
 - **First install** — Enable **Developer mode**, click **Load unpacked** and select `%LOCALAPPDATA%\Chess Helper\extension`. Pin Chess Helper. Unpacked extension approval stays under your control.
 - **If the browser doesn’t open the manager** — Enter `brave://extensions/`, `chrome://extensions/` or `edge://extensions/` in its address bar.
 
@@ -65,6 +65,8 @@ Right-click Chess Helper and choose **Options → Practice & PGN review → Revi
 | Pro | 1.8 s | 11 |
 | The Rooook | 3.5 s | 16 |
 | Magnus Carlsen | 6.5 s | 20 |
+
+Magnus board hints concentrate the search on one best move. Choose **Auto** to use the full time budget. A low fixed depth can end the search early. Practice still shows alternative moves.
 
 The names are playful difficulty labels. They don't imply a rating, endorsement or simulation of a particular person. Lower settings deliberately allow weaker choices. Engine startup adds time and search depth varies by device.
 

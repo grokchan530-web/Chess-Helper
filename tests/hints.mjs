@@ -77,11 +77,11 @@ try {
       ],
     },
   }
-  async function toggle() {
+  async function toggle(level = 2, depth = 8) {
     assert.equal(
-      await toggleBoardHint({ url: tab.url(), id: 1 }, 2, {
+      await toggleBoardHint({ url: tab.url(), id: 1 }, level, {
         mask: true,
-        depth: 8,
+        depth,
         highlights: true,
       }),
       true,
@@ -118,6 +118,7 @@ try {
       game.moves({ verbose: true }).some((m) => m.from === from && m.to === to),
       'Illegal arrow ' + from + to,
     )
+    return from + to
   }
   await checkMove(false)
   assert.equal(await tab.locator('.user-username-component').isVisible(), false)
@@ -174,6 +175,65 @@ try {
   })
   await toggle()
   await arrow.waitFor({ state: 'visible', timeout: 10000 })
+  const frame = tab.frames().find((f) => f.url().endsWith('/arrow.html'))
+  await frame.evaluate(() => {
+    window.addEventListener('message', (e) => {
+      window.lastFen = e.data.fen
+    })
+  })
+  async function pieces(last = []) {
+    await tab.evaluate(
+      ({ board, last }) => {
+        const square = (s) => 'square-' + (s.charCodeAt(0) - 96) + s[1]
+        document.querySelector('wc-chess-board').innerHTML = [
+          ...board.map(
+            (p) => 'piece ' + p.color + p.type + ' ' + square(p.square),
+          ),
+          ...last.map((s) => 'highlight ' + square(s)),
+        ]
+          .map((cls) => '<div class="' + cls + '"></div>')
+          .join('')
+      },
+      { board: game.board().flat().filter(Boolean), last },
+    )
+    const expected = game.fen().split(' ').slice(0, 4).join(' ')
+    await frame.waitForFunction(
+      (s) => window.lastFen?.startsWith(s + ' '),
+      expected,
+      { timeout: 3000 },
+    )
+  }
+  game.reset()
+  await pieces()
+  for (const move of ['e4', 'a6', 'e5', 'd5']) game.move(move)
+  await pieces(['d7', 'd5'])
+  for (const move of ['Ke2', 'a5']) game.move(move)
+  await pieces()
+  for (const move of ['Ke1', 'a4']) game.move(move)
+  await pieces()
+  await toggle()
+
+  // Test actual Magnus arrows against forced mates from both sides.
+  game.reset()
+  for (const move of ['e4', 'e5', 'Bc4', 'Nc6', 'Qh5', 'Nf6']) game.move(move)
+  await setFen(game.fen())
+  await tab.evaluate(() => {
+    const board = document.querySelector('wc-chess-board')
+    board.game = { getFEN: () => board.fen }
+  })
+  await toggle(4, 0)
+  assert.equal(await checkMove(false), 'h5f7')
+  game.reset()
+  for (const move of ['f3', 'e5', 'g4']) game.move(move)
+  await setFen(game.fen())
+  await arrow.waitFor({ state: 'hidden', timeout: 2000 })
+  await tab.evaluate(() =>
+    document.querySelector('wc-chess-board').classList.add('flipped'),
+  )
+  assert.equal(await checkMove(true), 'd8h4')
+  console.log(
+    'Castling rights, en passant and both Magnus mating arrows passed',
+  )
   await tab.evaluate(() => history.pushState(null, '', '/game/live/123'))
   await tab.waitForFunction(() => window.frames.length === 0, null, {
     timeout: 3000,
